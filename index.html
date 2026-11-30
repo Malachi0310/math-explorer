@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Explorer — Learn Math with Graphs & Formulas</title>
+<style>
+:root{--bg:#0d1020;--panel:#161a2e;--panel2:#1d2238;--line:#2a3050;--text:#e8ebf5;--mut:#9aa1bd;--acc:#5b9dff;--acc2:#ffa94d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex}
+aside{width:290px;flex:none;background:var(--panel);border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column}
+.brand{padding:18px 18px 8px;font-weight:800;font-size:20px;letter-spacing:.2px}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+#search{margin:8px 14px 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+#list{overflow:auto;padding:0 8px 20px;flex:1}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin:14px 10px 4px;font-weight:700}
+.item{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;cursor:pointer;color:#cfd4e8;font-size:13.5px}
+.item:hover{background:var(--panel2)}
+.item.on{background:rgba(91,157,255,.18);color:#fff}
+.item .num{width:22px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}
+.item .dot{width:7px;height:7px;border-radius:50%;background:transparent;border:1px solid var(--line);flex:none}
+.item.seen .dot{background:var(--acc2);border-color:var(--acc2)}
+main{flex:1;min-width:0;padding:18px 26px 90px;max-width:1400px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#menu{display:none}
+.chip{background:rgba(255,169,77,.15);color:var(--acc2);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.5px}
+#count{color:var(--mut);font-size:13px}
+.bar{flex:1;min-width:120px;height:6px;background:var(--panel2);border-radius:99px;overflow:hidden}
+#prog{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+h1{margin:10px 0 14px;font-size:28px;line-height:1.2}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px}
+.plotwrap{position:relative;background:#0a0d1a;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(64vh,560px);min-height:320px}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+#coords{position:absolute;right:10px;bottom:8px;font:12px ui-monospace,Menlo,monospace;color:var(--mut);background:rgba(10,13,26,.8);padding:3px 8px;border-radius:6px;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto;max-height:min(64vh,560px);min-height:320px}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);font-weight:700;margin:6px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.formula{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:24px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;text-align:center;line-height:1.7;overflow-x:auto}
+.live{font-family:"Cambria Math",Georgia,serif;font-size:16.5px;background:var(--panel2);border-radius:10px;padding:10px 12px;margin-bottom:10px;line-height:1.75}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
+.frac>span{font-size:.88em;padding:0 3px}
+sup,sub{font-size:.68em}
+.ctrl{margin:8px 0 12px}
+.ctrl .row{display:flex;justify-content:space-between;font-size:13.5px}
+.ctrl .row b{font-variant-numeric:tabular-nums;color:var(--acc2);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{width:100%;padding:7px 9px;border-radius:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);font:inherit;margin-top:3px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 14px}
+button:hover{border-color:var(--acc)}
+.small{font-size:12px;padding:3px 10px;border-radius:8px}
+.learn{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--acc)}
+.card p{margin:.45em 0}
+.card ul{margin:.4em 0;padding-left:1.2em}
+.card li{margin:.25em 0}
+.m{font-family:"Cambria Math",Georgia,serif;font-size:1.08em}
+.tip{border-left:3px solid var(--acc2)}
+.quiz .ans{display:none;margin-top:8px;padding:10px 12px;background:var(--panel2);border-radius:10px}
+.quiz.open .ans{display:block}
+.nav{position:fixed;bottom:0;left:290px;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 26px;background:rgba(13,16,32,.92);backdrop-filter:blur(6px);border-top:1px solid var(--line);z-index:5}
+.nav button{padding:10px 22px;font-weight:700}
+#next{background:var(--acc);border-color:var(--acc);color:#fff}
+.nav .hint{color:var(--mut);font-size:12px}
+@media(max-width:1000px){
+ .stage,.learn{grid-template-columns:1fr}
+ .panel{max-height:none}
+}
+@media(max-width:820px){
+ aside{position:fixed;left:0;z-index:10;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px #000}
+ aside.open{transform:none}
+ #menu{display:inline-block}
+ main{padding:14px 14px 90px}
+ .nav{left:0;padding:10px 14px}
+ .nav .hint{display:none}
+ h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+ <div class="brand">∑ Math Explorer<small>Graphs, formulas &amp; ideas, one step at a time</small></div>
+ <input id="search" placeholder="Search lessons…">
+ <nav id="list"></nav>
+</aside>
+<main>
+ <div class="top">
+  <button id="menu" class="small">☰ Lessons</button>
+  <span id="cat" class="chip"></span>
+  <span id="count"></span>
+  <div class="bar"><div id="prog"></div></div>
+ </div>
+ <h1 id="title"></h1>
+ <section class="stage">
+  <div class="plotwrap"><canvas id="cv"></canvas><div id="coords">hover the graph</div></div>
+  <div class="panel">
+   <div class="label">Formula</div>
+   <div id="formula" class="formula"></div>
+   <div class="label">With your numbers</div>
+   <div id="live" class="live"></div>
+   <div class="label">Controls <span><button id="anim" class="small">▶ Animate</button> <button id="reset" class="small">Reset</button></span></div>
+   <div id="controls"></div>
+  </div>
+ </section>
+ <section class="learn">
+  <div class="card"><h3>Understand it</h3><div id="text"></div></div>
+  <div>
+   <div class="card tip"><h3>Try this</h3><div id="tip"></div></div>
+   <div class="card quiz" id="quiz" style="margin-top:14px"><h3>Quick check</h3><div id="q"></div><button class="small" id="showans" style="margin-top:8px">Show answer</button><div class="ans" id="a"></div></div>
+  </div>
+ </section>
+</main>
+<footer class="nav">
+ <button id="prev">← Previous</button>
+ <span class="hint">Tip: use ← → arrow keys</span>
+ <button id="next">Next →</button>
+</footer>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const C={blue:'#5b9dff',orange:'#ffa94d',green:'#3ddc97',red:'#ff5c7a',purple:'#b388ff',yellow:'#ffd43b',cyan:'#4dd4ff',pink:'#ff7ad9',gray:'#8a90a8',white:'#e9ecf5'};
+const PI=Math.PI, TAU=2*Math.PI;
+const F=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const n=(v,d=2)=>{if(typeof v!=='number'||isNaN(v))return 'undefined';if(!isFinite(v))return v>0?'∞':'−∞';const k=10**d;let r=Math.round(v*k)/k;if(Object.is(r,-0))r=0;return String(r).replace('-','−')};
+const sg=(v,d=2)=>v<0?` − ${n(-v,d)}`:` + ${n(v,d)}`;
+const sub=i=>String(i).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function niceStep(r){const raw=r/9;const p=10**Math.floor(Math.log10(raw));const m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function roots(f,a,b,N=3000){const r=[];let px=a,py=f(a);for(let i=1;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);if(py===0)r.push(px);else if(py*y<0){let lo=px,hi=x;for(let j=0;j<60;j++){const m=(lo+hi)/2;if(f(lo)*f(m)<=0)hi=m;else lo=m}r.push((lo+hi)/2)}px=x;py=y}return r}
+function rng(seed){let a=(seed*2654435761)>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const lfact=k=>{let s=0;for(let i=2;i<=k;i++)s+=Math.log(i);return s};
+const fact=k=>{let s=1;for(let i=2;i<=k;i++)s*=i;return s};
+function hsl(h,s,l){h=((h%360)+360)%360/360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const t=x=>{x=(x+1)%1;return x<1/6?p+(q-p)*6*x:x<.5?q:x<2/3?p+(q-p)*(2/3-x)*6:p};return[t(h+1/3)*255,t(h)*255,t(h-1/3)*255]}
+
+/* ---------- plotting engine ---------- */
+class Plot{
+ constructor(c,W,H,v){this.c=c;this.W=W;this.H=H;this.v=v;let[x0,x1]=v.x,[y0,y1]=v.y;
+  if(v.equal){const sx=W/(x1-x0),sy=H/(y1-y0);if(sx>sy){const w=W/sy,cx=(x0+x1)/2;x0=cx-w/2;x1=cx+w/2}else{const h=H/sx,cy=(y0+y1)/2;y0=cy-h/2;y1=cy+h/2}}
+  Object.assign(this,{x0,x1,y0,y1});this.sx=W/(x1-x0);this.sy=H/(y1-y0)}
+ X(x){return(x-this.x0)*this.sx} Y(y){return this.H-(y-this.y0)*this.sy}
+ ix(px){return this.x0+px/this.sx} iy(py){return this.y0+(this.H-py)/this.sy}
+ tick(v,s){if(this.v.piX&&s===PI/2){const k=Math.round(v/(PI/2));if(k%2===0){const m=k/2;return m===1?'π':m===-1?'−π':n(m)+'π'}return(k===1?'':k===-1?'−':n(k))+'π/2'}const d=Math.max(0,-Math.floor(Math.log10(s)+1e-9));return v.toFixed(d).replace('-','−')}
+ grid(){const c=this.c,v=this.v;if(v.noGrid)return;
+  const sx=v.piX?PI/2:(v.xs||niceStep(this.x1-this.x0)),sy=v.ys||niceStep(this.y1-this.y0);
+  c.lineWidth=1;c.strokeStyle='rgba(255,255,255,0.065)';c.beginPath();
+  for(let i=Math.ceil(this.x0/sx);i*sx<=this.x1;i++){const X=Math.round(this.X(i*sx))+.5;c.moveTo(X,0);c.lineTo(X,this.H)}
+  for(let i=Math.ceil(this.y0/sy);i*sy<=this.y1;i++){const Y=Math.round(this.Y(i*sy))+.5;c.moveTo(0,Y);c.lineTo(this.W,Y)}
+  c.stroke();
+  const ax=clamp(this.Y(0),0,this.H),ay=clamp(this.X(0),0,this.W);
+  c.strokeStyle='rgba(255,255,255,0.42)';c.lineWidth=1.3;c.beginPath();c.moveTo(0,ax);c.lineTo(this.W,ax);c.moveTo(ay,0);c.lineTo(ay,this.H);c.stroke();
+  c.fillStyle='rgba(233,236,245,0.55)';c.font='11px system-ui,sans-serif';
+  c.textAlign='center';c.textBaseline='top';const ly=ax>this.H-18?ax-15:ax+4;
+  for(let i=Math.ceil(this.x0/sx);i*sx<=this.x1;i++){if(i===0)continue;const X=this.X(i*sx);if(X<12||X>this.W-12)continue;c.fillText(this.tick(i*sx,sx),X,ly)}
+  c.textBaseline='middle';const right=ay<40;c.textAlign=right?'left':'right';const lx=right?ay+5:ay-5;
+  for(let i=Math.ceil(this.y0/sy);i*sy<=this.y1;i++){if(i===0)continue;const Y=this.Y(i*sy);if(Y<8||Y>this.H-8)continue;c.fillText(this.tick(i*sy,sy),lx,Y)}
+ }
+ style(col,lw,dash){const c=this.c;c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.lineJoin='round';c.lineCap='round'}
+ fn(f,col=C.blue,lw=2.6,dash){const c=this.c;c.save();this.style(col,lw,dash);c.beginPath();let pen=false,pY=null;
+  for(let i=-1;i<=this.W+1;i+=0.5){const y=f(this.ix(i));if(typeof y!=='number'||!isFinite(y)){pen=false;pY=null;continue}
+   const Y=this.Y(y);if(pY!==null&&Math.abs(Y-pY)>this.H*1.1&&(Y<0||Y>this.H||pY<0||pY>this.H))pen=false;
+   const Yc=clamp(Y,-5*this.H,6*this.H);if(pen)c.lineTo(i,Yc);else{c.moveTo(i,Yc);pen=true}pY=Y}
+  c.stroke();c.restore()}
+ param(fx,fy,t0,t1,col=C.blue,lw=2.6,N=1500,dash){if(t0===t1)return;const c=this.c;c.save();this.style(col,lw,dash);c.beginPath();let pen=false;
+  for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,x=fx(t),y=fy(t);if(!isFinite(x)||!isFinite(y)){pen=false;continue}const X=clamp(this.X(x),-1e5,1e5),Y=clamp(this.Y(y),-1e5,1e5);if(pen)c.lineTo(X,Y);else{c.moveTo(X,Y);pen=true}}
+  c.stroke();c.restore()}
+ polar(r,t0,t1,col,lw,N=3000){this.param(t=>r(t)*Math.cos(t),t=>r(t)*Math.sin(t),t0,t1,col,lw,N)}
+ seg(x1,y1,x2,y2,col=C.white,lw=2,dash){const c=this.c;c.save();this.style(col,lw,dash);c.beginPath();c.moveTo(this.X(x1),this.Y(y1));c.lineTo(this.X(x2),this.Y(y2));c.stroke();c.restore()}
+ line(x1,y1,x2,y2,col,lw=1.5,dash){const dx=x2-x1,dy=y2-y1,L=1e4/Math.max(Math.hypot(dx,dy),1e-12);this.seg(x1-dx*L,y1-dy*L,x1+dx*L,y1+dy*L,col,lw,dash)}
+ vline(x,col='rgba(255,255,255,.4)',dash=[6,5],lw=1.4){this.seg(x,this.y0-1,x,this.y1+1,col,lw,dash)}
+ hline(y,col='rgba(255,255,255,.4)',dash=[6,5],lw=1.4){this.seg(this.x0-1,y,this.x1+1,y,col,lw,dash)}
+ arrow(x1,y1,x2,y2,col=C.white,lw=2.8,label){const c=this.c,X1=this.X(x1),Y1=this.Y(y1),X2=this.X(x2),Y2=this.Y(y2),a=Math.atan2(Y2-Y1,X2-X1),L=Math.hypot(X2-X1,Y2-Y1),h=Math.min(13,L*.4);
+  c.save();this.style(col,lw);c.beginPath();c.moveTo(X1,Y1);c.lineTo(X2-Math.cos(a)*h*.6,Y2-Math.sin(a)*h*.6);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(X2,Y2);c.lineTo(X2-h*Math.cos(a-.4),Y2-h*Math.sin(a-.4));c.lineTo(X2-h*Math.cos(a+.4),Y2-h*Math.sin(a+.4));c.closePath();c.fill();c.restore();
+  if(label)this.txt(label,x2,y2,col,8,-8)}
+ pt(x,y,col=C.orange,label,r=5,hollow){if(!isFinite(x)||!isFinite(y))return;const c=this.c,X=this.X(x),Y=this.Y(y);c.save();c.beginPath();c.arc(X,Y,r,0,TAU);
+  if(hollow){c.fillStyle='#0a0d1a';c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke()}else{c.fillStyle=col;c.fill();c.lineWidth=1.5;c.strokeStyle='#0a0d1a';c.stroke()}c.restore();if(label)this.txt(label,x,y,col,9,-11)}
+ txt(s,x,y,col=C.white,dx=0,dy=0,align='left',size=13){const c=this.c;c.save();c.font=`600 ${size}px system-ui,sans-serif`;c.textAlign=align;c.textBaseline='middle';const X=clamp(this.X(x)+dx,4,this.W-4),Y=clamp(this.Y(y)+dy,10,this.H-10);c.lineWidth=4;c.strokeStyle='rgba(10,13,26,.9)';c.strokeText(s,X,Y);c.fillStyle=col;c.fillText(s,X,Y);c.restore()}
+ poly(pts,stroke,lw=2,fill,close=true,dash){if(pts.length<2)return;const c=this.c;c.save();c.beginPath();pts.forEach((q,i)=>{const X=this.X(q[0]),Y=this.Y(q[1]);i?c.lineTo(X,Y):c.moveTo(X,Y)});if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){this.style(stroke,lw,dash);c.stroke()}c.restore()}
+ box(x0,y0,x1,y1,fill,stroke,lw=1){this.poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],stroke,lw,fill)}
+ circle(x,y,r,stroke=C.gray,lw=1.5,fill,dash){const c=this.c;c.save();c.beginPath();c.ellipse(this.X(x),this.Y(y),Math.abs(r*this.sx),Math.abs(r*this.sy),0,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(stroke){this.style(stroke,lw,dash);c.stroke()}c.restore()}
+ fillBetween(f,a,b,col,g=()=>0,N=300){if(a>b)[a,b]=[b,a];const pts=[];for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;pts.push([x,clamp(f(x),-1e6,1e6)])}for(let i=N;i>=0;i--){const x=a+(b-a)*i/N;pts.push([x,clamp(g(x),-1e6,1e6)])}this.poly(pts,null,0,col)}
+ field(slope,col='rgba(154,161,189,.55)',gap=30){const c=this.c;c.save();this.style(col,1.4);c.beginPath();for(let X=gap/2;X<this.W;X+=gap)for(let Y=gap/2;Y<this.H;Y+=gap){const m=slope(this.ix(X),this.iy(Y));if(!isFinite(m))continue;let dx=this.sx,dy=-m*this.sy;const L=Math.hypot(dx,dy);dx=dx/L*9;dy=dy/L*9;c.moveTo(X-dx,Y-dy);c.lineTo(X+dx,Y+dy)}c.stroke();c.restore()}
+ polarGrid(R){for(let r=1;r<=R;r++)this.circle(0,0,r,'rgba(255,255,255,.07)',1);for(let k=0;k<12;k++){const a=k*PI/6;this.seg(0,0,R*Math.cos(a),R*Math.sin(a),'rgba(255,255,255,.07)',1)}}
+}
+
+/* ---------- lessons ---------- */
+const L=[];const add=o=>L.push(o);
+
+/* ===== ALGEBRA ===== */
+add({cat:'Algebra',title:'Linear Functions — Slope & Intercept',
+ formula:`y = m x + b`,
+ params:[['m',-5,5,0.1,1,'Slope m'],['b',-8,8,0.1,2,'y-intercept b']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>`y = ${n(p.m)}x${sg(p.b)}<br>slope m = ${F('rise','run')} = ${F(n(p.m),'1')} = ${n(p.m)}<br>${Math.abs(p.m)>1e-9?`x-intercept: x = ${F('−b','m')} = ${n(-p.b/p.m)}`:'m = 0 → horizontal line (no x-intercept unless b = 0)'}<br>Perpendicular slope: ${Math.abs(p.m)>1e-9?n(-1/p.m):'vertical line'}`,
+ draw:(P,p)=>{P.fn(x=>p.m*x+p.b,C.blue,3);
+  P.seg(0,p.b,1,p.b,C.yellow,2,[5,4]);P.seg(1,p.b,1,p.b+p.m,C.yellow,2,[5,4]);
+  P.txt('run = 1',0.5,p.b,C.yellow,0,p.m>=0?14:-12,'center');P.txt('rise = '+n(p.m),1,p.b+p.m/2,C.yellow,8,0);
+  P.pt(0,p.b,C.orange);P.txt(`(0, ${n(p.b)})`,0,p.b,C.orange,-10,-12,'right');if(Math.abs(p.m)>1e-9){P.pt(-p.b/p.m,0,C.green);P.txt(`(${n(-p.b/p.m)}, 0)`,-p.b/p.m,0,C.green,-10,14,'right')}},
+ text:`<p>A <b>linear function</b> makes a straight line. Its two numbers tell you everything:</p>
+ <ul><li><b>m, the slope</b>: how steep the line is. Move 1 step right and the line goes up by m (or down if m is negative).</li>
+ <li><b>b, the y-intercept</b>: where the line crosses the y-axis, at the point (0, b).</li></ul>
+ <p>Slope between any two points: <span class="m">m = ${F('y₂ − y₁','x₂ − x₁')}</span>. Positive slope rises, negative slope falls, zero slope is flat, and a vertical line has <i>undefined</i> slope.</p>
+ <p><b>Point-slope form:</b> <span class="m">y − y₁ = m(x − x₁)</span>, which is useful when you know one point and the slope.<br><b>Parallel</b> lines have equal slopes. <b>Perpendicular</b> lines have slopes that multiply to −1.</p>`,
+ tip:`Set m = 0, then try negative slopes. Watch the yellow rise/run triangle: the "rise" is always exactly m.`,
+ q:`A line passes through (1, 3) and (4, 9). What is its equation?`,a:`m = (9−3)/(4−1) = 2. Then 3 = 2·1 + b gives b = 1, so <b>y = 2x + 1</b>.`});
+
+add({cat:'Algebra',title:'Quadratic Functions & Parabolas',
+ formula:`y = a(x − h)<sup>2</sup> + k &nbsp;&nbsp;⟺&nbsp;&nbsp; y = ax<sup>2</sup> + bx + c<br><span style="font-size:.8em">x = ${F('−b ± √(b<sup>2</sup> − 4ac)','2a')}</span>`,
+ params:[['a',-3,3,0.1,1,'Stretch / flip a'],['h',-6,6,0.1,0,'Horizontal shift h'],['k',-8,8,0.1,-4,'Vertical shift k']],
+ view:{x:[-10,10],y:[-10,10]},
+ live:p=>{const A=p.a,B=-2*p.a*p.h,Cc=p.a*p.h*p.h+p.k,D=B*B-4*A*Cc;
+  if(Math.abs(A)<1e-9)return `a = 0 → y = ${n(p.k)} (no longer a parabola!)`;
+  return `Vertex form: y = ${n(A)}(x${sg(-p.h)})<sup>2</sup>${sg(p.k)}<br>Standard: y = ${n(A)}x<sup>2</sup>${sg(B)}x${sg(Cc)}<br>Vertex: (${n(p.h)}, ${n(p.k)}) — ${A>0?'minimum (opens up)':'maximum (opens down)'}<br>Discriminant b<sup>2</sup> − 4ac = ${n(D)} → ${D>1e-9?'2 real roots':Math.abs(D)<=1e-9?'1 repeated root':'no real roots'}`},
+ draw:(P,p)=>{const f=x=>p.a*(x-p.h)**2+p.k;P.vline(p.h,'rgba(179,136,255,.6)');P.fn(f,C.blue,3);P.pt(p.h,p.k,C.orange,`vertex (${n(p.h)}, ${n(p.k)})`);
+  if(Math.abs(p.a)>1e-9){const q=-p.k/p.a;if(q>=0){const s=Math.sqrt(q);P.pt(p.h-s,0,C.green,n(p.h-s));if(s>1e-6)P.pt(p.h+s,0,C.green,n(p.h+s))}}
+  P.pt(0,f(0),C.cyan,null,4);},
+ text:`<p>A <b>quadratic</b> has an x<sup>2</sup> term, and its graph is a U-shaped <b>parabola</b>.</p>
+ <ul><li><b>a</b> controls the width and direction: if a &gt; 0 it opens up, if a &lt; 0 it opens down. A larger |a| makes it narrower.</li>
+ <li><b>(h, k)</b> is the <b>vertex</b>, the turning point. The dashed purple line x = h is the <b>axis of symmetry</b>.</li>
+ <li>The <b>roots</b> (green) are where y = 0, and the <b>quadratic formula</b> finds them.</li></ul>
+ <p>The <b>discriminant</b> b<sup>2</sup> − 4ac tells you how many real roots there are before you solve: positive means 2, zero means 1, and negative means 0 (the parabola misses the x-axis).</p>
+ <p>Other methods: <b>factoring</b> (x<sup>2</sup> − 5x + 6 = (x−2)(x−3)) and <b>completing the square</b>, which is how vertex form is built.</p>`,
+ tip:`Slide k upward until the green roots merge into one and then disappear. Watch the discriminant hit 0 and then go negative.`,
+ q:`Solve x<sup>2</sup> − 5x + 6 = 0.`,a:`Factor: (x − 2)(x − 3) = 0, so <b>x = 2 or x = 3</b>. Check with the formula: (5 ± √(25−24))/2 = (5 ± 1)/2.`});
+
+add({cat:'Algebra',title:'Polynomials — Cubics, Roots & Turning Points',
+ formula:`y = ax<sup>3</sup> + bx<sup>2</sup> + cx + d`,
+ params:[['a',-2,2,0.05,1,'a'],['b',-4,4,0.1,0,'b'],['c',-8,8,0.1,-4,'c'],['d',-8,8,0.1,0,'d']],
+ view:{x:[-6,6],y:[-12,12]},
+ live:p=>{const f=x=>p.a*x**3+p.b*x*x+p.c*x+p.d,r=roots(f,-60,60);const tp=roots(x=>3*p.a*x*x+2*p.b*x+p.c,-60,60);
+  return `y = ${n(p.a)}x<sup>3</sup>${sg(p.b)}x<sup>2</sup>${sg(p.c)}x${sg(p.d)}<br>Real roots: ${r.length?r.map(v=>n(v)).join(', '):'none'}<br>Turning points: ${tp.length}<br>End behaviour: ${p.a>0?'↙ falls left, rises right ↗':p.a<0?'↖ rises left, falls right ↘':'(not cubic)'}`},
+ draw:(P,p)=>{const f=x=>p.a*x**3+p.b*x*x+p.c*x+p.d;P.fn(f,C.blue,3);roots(f,-60,60).forEach(r=>P.pt(r,0,C.green,n(r)));roots(x=>3*p.a*x*x+2*p.b*x+p.c,-60,60).forEach(t=>P.pt(t,f(t),C.orange,null,5));P.pt(0,p.d,C.cyan,null,4)},
+ text:`<p>A <b>polynomial</b> is a sum of terms like ax<sup>n</sup>. Its <b>degree</b> is the highest power.</p>
+ <ul><li>A degree-n polynomial has <b>at most n real roots</b> (green) and <b>at most n − 1 turning points</b> (orange).</li>
+ <li><b>End behaviour</b> depends only on the leading term. An odd degree goes in opposite directions at the two ends, and an even degree goes in the same direction.</li>
+ <li><b>Factor theorem:</b> if f(r) = 0, then (x − r) is a factor. For example x<sup>3</sup> − 4x = x(x − 2)(x + 2).</li>
+ <li>The constant term d is the y-intercept (cyan).</li></ul>
+ <p>Turning points are where the slope is 0. In calculus, you find them by solving f′(x) = 3ax<sup>2</sup> + 2bx + c = 0.</p>`,
+ tip:`Start from x³ − 4x (three roots), then slowly increase d. Watch two roots collide and vanish, leaving one.`,
+ q:`What are the roots of y = x(x − 1)(x + 3)?`,a:`Each factor gives a root: <b>x = 0, 1, −3</b>.`});
+
+add({cat:'Algebra',title:'Absolute Value',
+ formula:`y = a|x − h| + k`,
+ params:[['a',-3,3,0.1,1,'a'],['h',-6,6,0.1,0,'h'],['k',-6,6,0.1,0,'k']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>`y = ${n(p.a)}|x${sg(-p.h)}|${sg(p.k)}<br>Vertex (corner): (${n(p.h)}, ${n(p.k)})<br>Slopes: ${n(-p.a)} on the left, ${n(p.a)} on the right`,
+ draw:(P,p)=>{P.fn(x=>Math.abs(x),'rgba(154,161,189,.35)',2,[5,5]);P.fn(x=>p.a*Math.abs(x-p.h)+p.k,C.blue,3);P.pt(p.h,p.k,C.orange,`(${n(p.h)}, ${n(p.k)})`)},
+ text:`<p><b>|x|</b> means the <b>distance from x to 0</b>, so it is never negative: |−3| = 3 and |3| = 3.</p>
+ <p>In the same way, <span class="m">|x − h|</span> is the <b>distance between x and h</b>. The graph is a V with its corner at (h, k).</p>
+ <ul><li>Solving <span class="m">|x − 3| = 2</span> asks which numbers are 2 away from 3. The answer is x = 1 or x = 5.</li>
+ <li><span class="m">|x| &lt; 4</span> means −4 &lt; x &lt; 4. <span class="m">|x| &gt; 4</span> means x &lt; −4 or x &gt; 4.</li></ul>
+ <p>The dashed grey curve is the "parent" y = |x|. Every slider is a <b>transformation</b> of it: stretch, flip, or shift.</p>`,
+ tip:`Make a negative to flip the V upside-down. The same a, h, k transformations work for every function.`,
+ q:`Solve |2x − 4| = 6.`,a:`2x − 4 = 6 gives x = 5, or 2x − 4 = −6 gives x = −1. So <b>x = 5 or x = −1</b>.`});
+
+add({cat:'Algebra',title:'Square Roots & Radical Functions',
+ formula:`y = a√(x − h) + k`,
+ params:[['a',-4,4,0.1,2,'a'],['h',-8,8,0.1,-4,'h'],['k',-6,6,0.1,0,'k']],
+ view:{x:[-10,10],y:[-8,8],equal:true},
+ live:p=>`y = ${n(p.a)}√(x${sg(-p.h)})${sg(p.k)}<br>Domain: x ≥ ${n(p.h)}<br>Range: y ${p.a>=0?'≥':'≤'} ${n(p.k)}<br>Start point: (${n(p.h)}, ${n(p.k)})`,
+ draw:(P,p)=>{P.fn(x=>x>=p.h?p.a*Math.sqrt(x-p.h)+p.k:NaN,C.blue,3);P.pt(p.h,p.k,C.orange,'start');for(const s of[1,4,9]){const x=p.h+s;P.pt(x,p.a*Math.sqrt(s)+p.k,C.green,null,3.5)}},
+ text:`<p><span class="m">√x</span> asks: "what non-negative number, squared, gives x?" So √9 = 3 and √2 ≈ 1.414.</p>
+ <ul><li>You can't take the square root of a negative (in the real numbers), so the <b>domain</b> starts at x = h.</li>
+ <li>The green dots sit at h + 1, h + 4, h + 9, where the root is a whole number (1, 2, 3).</li>
+ <li>√x is the <b>inverse</b> of x<sup>2</sup> for x ≥ 0: it undoes squaring.</li></ul>
+ <p><b>Rules:</b> √(ab) = √a·√b, √(a/b) = √a/√b, and √(x<sup>2</sup>) = |x|. You can also write √x as x<sup>1/2</sup>, and the cube root as x<sup>1/3</sup>.</p>`,
+ tip:`Notice the curve grows more and more slowly: going from y = 2 to y = 3 needs x to go from 4 to 9.`,
+ q:`Simplify √50.`,a:`√50 = √(25·2) = <b>5√2</b> ≈ 7.07.`});
+
+add({cat:'Algebra',title:'Reciprocal Functions & Asymptotes',
+ formula:`y = ${F('a','x − h')} + k`,
+ params:[['a',-6,6,0.1,2,'a'],['h',-6,6,0.1,1,'h (vertical asymptote)'],['k',-6,6,0.1,-1,'k (horizontal asymptote)']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>`y = ${F(n(p.a),'x'+sg(-p.h))}${sg(p.k)}<br>Vertical asymptote: x = ${n(p.h)}<br>Horizontal asymptote: y = ${n(p.k)}<br>Domain: all x except ${n(p.h)}`,
+ draw:(P,p)=>{P.vline(p.h,C.red);P.hline(p.k,C.red);P.fn(x=>p.a/(x-p.h)+p.k,C.blue,3);P.pt(p.h,p.k,C.orange,'center',4)},
+ text:`<p>The graph of <span class="m">y = 1/x</span> is a <b>hyperbola</b> with two separate branches.</p>
+ <ul><li>As x approaches h, the denominator approaches 0 and y shoots off to ±∞. This is a <b>vertical asymptote</b> (red dashed line).</li>
+ <li>As x → ±∞, the fraction approaches 0, so y approaches k. This is a <b>horizontal asymptote</b>.</li>
+ <li>An asymptote is a line the curve gets closer and closer to but never reaches.</li></ul>
+ <p>This shape shows up in <b>inverse variation</b>: if speed × time = distance stays fixed, then time = distance/speed. Double the speed and the time halves.</p>`,
+ tip:`Make a negative. The branches jump to the other two quadrants.`,
+ q:`Where are the asymptotes of y = 3/(x + 2) − 5?`,a:`Vertical <b>x = −2</b> and horizontal <b>y = −5</b>.`});
+
+add({cat:'Algebra',title:'Exponential Growth & Decay',
+ formula:`y = a · b<sup>x</sup> &nbsp;&nbsp; (e ≈ 2.71828)`,
+ params:[['a',0.2,5,0.1,1,'Starting value a'],['b',0.1,4,0.01,2,'Growth factor b']],
+ view:{x:[-6,6],y:[-1,16]},
+ live:p=>`y = ${n(p.a)} · ${n(p.b)}<sup>x</sup><br>y-intercept: (0, ${n(p.a)})<br>${p.b>1?`Growth: ×${n(p.b)} per step (+${n((p.b-1)*100,1)}%)<br>Doubling time: ${n(Math.log(2)/Math.log(p.b))} steps`:p.b<1?`Decay: ×${n(p.b)} per step (−${n((1-p.b)*100,1)}%)<br>Half-life: ${n(Math.log(2)/-Math.log(p.b))} steps`:'b = 1 → constant'}`,
+ draw:(P,p)=>{P.fn(x=>Math.exp(x),'rgba(255,169,77,.4)',2,[6,5]);P.fn(x=>p.a*p.b**x,C.blue,3);P.pt(0,p.a,C.orange,`(0, ${n(p.a)})`);P.pt(1,p.a*p.b,C.green,`(1, ${n(p.a*p.b)})`);P.txt('y = eˣ',2.3,Math.exp(2.3),C.orange,6,0)},
+ text:`<p>In an <b>exponential</b> function, x is in the <b>exponent</b>. Each step right <b>multiplies</b> y by b, while a linear function <i>adds</i> the same amount each step.</p>
+ <ul><li>b &gt; 1 is <b>growth</b> (populations, compound interest, viruses). 0 &lt; b &lt; 1 is <b>decay</b> (radioactivity, cooling, medicine leaving the body).</li>
+ <li>The x-axis is a horizontal asymptote: y gets close to 0 but never reaches it.</li>
+ <li>The special base <b>e ≈ 2.71828</b> (dashed orange) is the "natural" base. It's the only base where the curve's slope equals its height everywhere.</li></ul>
+ <p><b>Exponent rules:</b> b<sup>m</sup>·b<sup>n</sup> = b<sup>m+n</sup>, (b<sup>m</sup>)<sup>n</sup> = b<sup>mn</sup>, b<sup>0</sup> = 1, b<sup>−n</sup> = 1/b<sup>n</sup>.</p>`,
+ tip:`Set b = 2 and count: 1, 2, 4, 8, 16. Then set b = 0.5 and watch the same curve mirrored.`,
+ q:`A town of 1,000 grows 10% per year. Write the formula.`,a:`<b>P = 1000 · 1.1<sup>t</sup></b>. After 10 years that's ≈ 2,594 people.`});
+
+add({cat:'Algebra',title:'Logarithms — The Inverse of Exponents',
+ formula:`y = log<sub>b</sub>(x) &nbsp;⟺&nbsp; b<sup>y</sup> = x`,
+ params:[['b',1.2,10,0.05,2,'Base b'],['x0',0.1,12,0.05,8,'Evaluate at x']],
+ view:{x:[-5,12],y:[-5,8],equal:true},
+ live:p=>`log<sub>${n(p.b)}</sub>(${n(p.x0)}) = ${n(Math.log(p.x0)/Math.log(p.b),3)}<br>because ${n(p.b)}<sup>${n(Math.log(p.x0)/Math.log(p.b),3)}</sup> = ${n(p.x0)}<br>ln(${n(p.x0)}) = ${n(Math.log(p.x0),3)} &nbsp; log<sub>10</sub>(${n(p.x0)}) = ${n(Math.log10(p.x0),3)}`,
+ draw:(P,p)=>{const lb=Math.log(p.b);P.fn(x=>x,'rgba(255,255,255,.3)',1.5,[5,5]);P.fn(x=>p.b**x,'rgba(255,169,77,.75)',2.2);P.fn(x=>x>0?Math.log(x)/lb:NaN,C.blue,3);
+  const y0=Math.log(p.x0)/lb;P.pt(1,0,C.green,'(1, 0)');P.pt(p.b,1,C.green,`(b, 1)`);P.seg(p.x0,0,p.x0,y0,C.yellow,1.5,[4,4]);P.pt(p.x0,y0,C.yellow,`log = ${n(y0)}`);P.txt('y = bˣ',Math.log(7)/lb,7,C.orange,8,0);P.txt('y = x',6.5,6.5,C.gray,8,10)},
+ text:`<p>A <b>logarithm</b> answers: "what power do I raise b to, to get x?" For example log<sub>2</sub>(8) = 3, because 2<sup>3</sup> = 8.</p>
+ <ul><li>log<sub>b</sub> x is the <b>inverse</b> of b<sup>x</sup>, so the two graphs mirror each other across the line y = x.</li>
+ <li>It always passes through (1, 0) and (b, 1). Its domain is x &gt; 0.</li>
+ <li><b>ln x</b> means log base e (natural log). <b>log x</b> often means base 10.</li></ul>
+ <p><b>Log rules:</b><br>log(xy) = log x + log y &nbsp;·&nbsp; log(x/y) = log x − log y &nbsp;·&nbsp; log(x<sup>n</sup>) = n·log x<br><b>Change of base:</b> log<sub>b</sub> x = ${F('ln x','ln b')}</p>
+ <p>Logs turn multiplication into addition, which is why they're used for earthquakes (Richter), sound (decibels) and pH.</p>`,
+ tip:`Set x to 8 and b to 2: you get exactly 3. Then try b = 10 with x = 1, 10, 100.`,
+ q:`Solve 3<sup>x</sup> = 20.`,a:`Take logs: x = ln 20 / ln 3 ≈ <b>2.727</b>.`});
+
+add({cat:'Algebra',title:'Rational Functions',
+ formula:`y = ${F('x − a','(x − b)(x − c)')}`,
+ params:[['a',-6,6,0.1,0,'Zero a'],['b',-6,6,0.1,-3,'Pole b'],['c',-6,6,0.1,3,'Pole c']],
+ view:{x:[-9,9],y:[-5,5]},
+ live:p=>`Zero (crosses x-axis): x = ${n(p.a)}<br>Vertical asymptotes: x = ${n(p.b)}, x = ${n(p.c)}<br>Horizontal asymptote: y = 0 (denominator has higher degree)<br>y-intercept: ${Math.abs(p.b*p.c)>1e-9?n(-p.a/(p.b*p.c)):'undefined'}`,
+ draw:(P,p)=>{P.vline(p.b,C.red);P.vline(p.c,C.red);P.hline(0,'rgba(255,92,122,.4)');P.fn(x=>(x-p.a)/((x-p.b)*(x-p.c)),C.blue,3);P.pt(p.a,0,C.green,'zero')},
+ text:`<p>A <b>rational function</b> is one polynomial divided by another, like a fraction made of polynomials.</p>
+ <ul><li><b>Zeros</b> come from the <b>numerator</b> = 0.</li>
+ <li><b>Vertical asymptotes</b> come from the <b>denominator</b> = 0, because you can't divide by zero.</li>
+ <li><b>Horizontal asymptote</b>: compare degrees. If the top degree is less than the bottom, y → 0. If they're equal, y → (ratio of leading coefficients). If the top is bigger, there's no horizontal asymptote (maybe a slant one).</li>
+ <li>If a factor cancels between top and bottom, you get a <b>hole</b> instead of an asymptote. Try setting a equal to b!</li></ul>`,
+ tip:`Drag a onto b exactly. The asymptote at b becomes a hole, because the (x − b) factor cancels.`,
+ q:`Horizontal asymptote of y = (4x² + 1)/(2x² − 3)?`,a:`Equal degrees, so the ratio of leading coefficients: <b>y = 4/2 = 2</b>.`});
+
+add({cat:'Algebra',title:'Systems of Equations',
+ formula:`y = m<sub>1</sub>x + b<sub>1</sub> &nbsp;&nbsp;and&nbsp;&nbsp; y = m<sub>2</sub>x + b<sub>2</sub>`,
+ params:[['m1',-4,4,0.1,1,'Line 1 slope m₁'],['b1',-8,8,0.1,1,'Line 1 intercept b₁'],['m2',-4,4,0.1,-0.5,'Line 2 slope m₂'],['b2',-8,8,0.1,4,'Line 2 intercept b₂']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>{if(Math.abs(p.m1-p.m2)<1e-9)return Math.abs(p.b1-p.b2)<1e-9?'Same line → infinitely many solutions':'Parallel lines → <b>no solution</b>';const x=(p.b2-p.b1)/(p.m1-p.m2);
+  return `Set equal: ${n(p.m1)}x${sg(p.b1)} = ${n(p.m2)}x${sg(p.b2)}<br>(${n(p.m1)}${sg(-p.m2)})x = ${n(p.b2)}${sg(-p.b1)}<br>x = ${n(x)}, &nbsp; y = ${n(p.m1*x+p.b1)}<br><b>Solution: (${n(x)}, ${n(p.m1*x+p.b1)})</b>`},
+ draw:(P,p)=>{P.fn(x=>p.m1*x+p.b1,C.blue,3);P.fn(x=>p.m2*x+p.b2,C.orange,3);if(Math.abs(p.m1-p.m2)>1e-9){const x=(p.b2-p.b1)/(p.m1-p.m2);P.pt(x,p.m1*x+p.b1,C.green,`(${n(x)}, ${n(p.m1*x+p.b1)})`,6)}},
+ text:`<p>A <b>system</b> is several equations that must all be true at once. Graphically, the solution is where the lines <b>intersect</b>.</p>
+ <ul><li><b>One solution</b>: the lines cross (different slopes).</li>
+ <li><b>No solution</b>: the lines are parallel (same slope, different intercepts).</li>
+ <li><b>Infinitely many</b>: it's the same line twice.</li></ul>
+ <p><b>Methods:</b> <i>substitution</i> (solve one equation for a variable and plug it into the other), <i>elimination</i> (add or subtract the equations to cancel a variable), or <i>graphing</i> (what you see here). Later, matrices solve large systems.</p>`,
+ tip:`Make m₂ equal to m₁. The lines go parallel and the solution disappears.`,
+ q:`Solve: x + y = 10 and x − y = 2.`,a:`Add the equations: 2x = 12, so x = 6 and y = 4. <b>(6, 4)</b>.`});
+
+add({cat:'Algebra',title:'Sequences — Arithmetic & Geometric',
+ formula:`a<sub>n</sub> = a<sub>1</sub> + (n − 1)d &nbsp;&nbsp;|&nbsp;&nbsp; g<sub>n</sub> = a<sub>1</sub> · r<sup>n − 1</sup>`,
+ params:[['a1',-5,10,0.5,2,'First term a₁'],['d',-3,3,0.1,1.5,'Common difference d'],['r',-1.5,1.5,0.01,1.2,'Common ratio r'],['N',3,20,1,12,'Number of terms']],
+ view:p=>{let lo=0,hi=1;for(let i=1;i<=p.N;i++){const A=p.a1+(i-1)*p.d,G=p.a1*p.r**(i-1);lo=Math.min(lo,A,G);hi=Math.max(hi,A,G)}lo=Math.max(lo,-80);hi=Math.min(hi,80);const pad=(hi-lo)*.1+1;return{x:[-0.5,p.N+1],y:[lo-pad,hi+pad],xs:1}},
+ live:p=>{const N=p.N,An=p.a1+(N-1)*p.d,SA=N*(p.a1+An)/2,SG=Math.abs(p.r-1)<1e-9?N*p.a1:p.a1*(1-p.r**N)/(1-p.r);
+  return `Arithmetic: ${[1,2,3,4].map(i=>n(p.a1+(i-1)*p.d)).join(', ')}, …<br>a<sub>${N}</sub> = ${n(An)}, sum S<sub>${N}</sub> = ${n(SA)}<br>Geometric: ${[1,2,3,4].map(i=>n(p.a1*p.r**(i-1))).join(', ')}, …<br>g<sub>${N}</sub> = ${n(p.a1*p.r**(N-1))}, sum = ${n(SG)}${Math.abs(p.r)<1?`<br>Infinite sum = ${F('a₁','1 − r')} = ${n(p.a1/(1-p.r))}`:''}`},
+ draw:(P,p)=>{const A=[],G=[];for(let i=1;i<=p.N;i++){A.push([i,p.a1+(i-1)*p.d]);G.push([i,p.a1*p.r**(i-1)])}P.poly(A,'rgba(91,157,255,.4)',1.5,null,false);P.poly(G,'rgba(255,169,77,.4)',1.5,null,false);A.forEach(q=>P.pt(q[0],q[1],C.blue,null,5.5));G.forEach(q=>P.pt(q[0],q[1],C.orange,null,5.5));P.txt('● arithmetic',p.N+0.2,A[A.length-1][1],C.blue,-8,-14,'right');P.txt('● geometric',p.N+0.2,G[G.length-1][1],C.orange,-8,14,'right');if(Math.abs(p.r)<1)P.hline(0,'rgba(255,169,77,.3)')},
+ text:`<p>A <b>sequence</b> is an ordered list of numbers. The two most important kinds:</p>
+ <ul><li><b>Arithmetic</b> (blue): <b>add</b> the same d each time, e.g. 2, 5, 8, 11. The points lie on a <i>line</i>.</li>
+ <li><b>Geometric</b> (orange): <b>multiply</b> by the same r each time, e.g. 3, 6, 12, 24. The points follow an <i>exponential</i>.</li></ul>
+ <p><b>Sums (series):</b><br>Arithmetic: <span class="m">S<sub>n</sub> = ${F('n(a₁ + aₙ)','2')}</span> (Gauss's trick: 1 + 2 + … + 100 = 5050)<br>Geometric: <span class="m">S<sub>n</sub> = a<sub>1</sub>${F('1 − rⁿ','1 − r')}</span></p>
+ <p>If |r| &lt; 1, an <b>infinite</b> geometric series still has a finite sum, ${F('a₁','1 − r')}. For example 1 + ½ + ¼ + … = 2.</p>`,
+ tip:`Set r negative (like −0.8). The geometric terms zig-zag above and below zero while shrinking.`,
+ q:`What is 1 + 2 + 3 + … + 100?`,a:`n(a₁ + aₙ)/2 = 100·101/2 = <b>5050</b>.`});
+
+add({cat:'Algebra',title:'Inverse Functions',
+ formula:`f(x) = ax<sup>3</sup> + b &nbsp;&nbsp;→&nbsp;&nbsp; f<sup>−1</sup>(x) = ∛(${F('x − b','a')})`,
+ params:[['a',0.1,2,0.05,0.5,'a'],['b',-4,4,0.1,1,'b'],['t',-3,3,0.05,1.5,'Point x']],
+ view:{x:[-8,8],y:[-8,8],equal:true},
+ live:p=>{const y=p.a*p.t**3+p.b;return `f(${n(p.t)}) = ${n(y)}<br>f<sup>−1</sup>(${n(y)}) = ${n(p.t)}<br>The point (${n(p.t)}, ${n(y)}) on f reflects to (${n(y)}, ${n(p.t)}) on f<sup>−1</sup>`},
+ draw:(P,p)=>{const f=x=>p.a*x**3+p.b;P.fn(x=>x,'rgba(255,255,255,.35)',1.5,[6,5]);P.fn(f,C.blue,3);P.param(t=>f(t),t=>t,-10,10,C.orange,3);const y=f(p.t);P.seg(p.t,y,y,p.t,C.yellow,1.5,[4,4]);P.pt(p.t,y,C.blue,'f');P.pt(y,p.t,C.orange,'f⁻¹');P.txt('y = x',6,6,C.gray,8,10)},
+ text:`<p>An <b>inverse function</b> f<sup>−1</sup> <b>undoes</b> f: if f(2) = 5, then f<sup>−1</sup>(5) = 2. Inputs and outputs swap places.</p>
+ <ul><li>Graphically, f<sup>−1</sup> is the <b>mirror image of f across y = x</b>. Every point (x, y) becomes (y, x).</li>
+ <li><b>How to find it:</b> write y = f(x), swap x and y, then solve for y.</li>
+ <li>A function has an inverse only if it's <b>one-to-one</b>, meaning it passes the <i>horizontal line test</i> (no horizontal line hits it twice).</li></ul>
+ <p>Famous pairs: x<sup>2</sup> ↔ √x (for x ≥ 0), e<sup>x</sup> ↔ ln x, sin ↔ arcsin.</p>`,
+ tip:`Drag the point slider. The yellow segment always crosses y = x at a right angle, because that's what reflection means.`,
+ q:`Find the inverse of f(x) = 2x + 6.`,a:`y = 2x + 6 → swap: x = 2y + 6 → y = (x − 6)/2. <b>f⁻¹(x) = (x − 6)/2</b>.`});
+
+/* ===== GEOMETRY & TRIG ===== */
+add({cat:'Geometry & Trigonometry',title:'Distance, Midpoint & Slope',
+ formula:`d = √((x<sub>2</sub> − x<sub>1</sub>)<sup>2</sup> + (y<sub>2</sub> − y<sub>1</sub>)<sup>2</sup>) &nbsp;&nbsp; M = (${F('x₁ + x₂','2')}, ${F('y₁ + y₂','2')})`,
+ params:[['x1',-8,8,0.1,-4,'x₁'],['y1',-8,8,0.1,-2,'y₁'],['x2',-8,8,0.1,5,'x₂'],['y2',-8,8,0.1,4,'y₂']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>{const dx=p.x2-p.x1,dy=p.y2-p.y1;return `Δx = ${n(dx)}, Δy = ${n(dy)}<br>d = √(${n(dx)}<sup>2</sup> + ${n(dy)}<sup>2</sup>) = <b>${n(Math.hypot(dx,dy),3)}</b><br>Midpoint M = (${n((p.x1+p.x2)/2)}, ${n((p.y1+p.y2)/2)})<br>Slope = ${Math.abs(dx)>1e-9?n(dy/dx,3):'undefined (vertical)'}`},
+ draw:(P,p)=>{P.poly([[p.x1,p.y1],[p.x2,p.y1],[p.x2,p.y2]],null,0,'rgba(91,157,255,.08)');P.seg(p.x1,p.y1,p.x2,p.y1,C.red,2,[5,4]);P.seg(p.x2,p.y1,p.x2,p.y2,C.green,2,[5,4]);P.seg(p.x1,p.y1,p.x2,p.y2,C.blue,3.5);
+  P.txt('Δx = '+n(p.x2-p.x1),(p.x1+p.x2)/2,p.y1,C.red,0,p.y2>=p.y1?14:-14,'center');P.txt('Δy = '+n(p.y2-p.y1),p.x2,(p.y1+p.y2)/2,C.green,8,0);
+  P.pt(p.x1,p.y1,C.white,'A');P.pt(p.x2,p.y2,C.white,'B');P.pt((p.x1+p.x2)/2,(p.y1+p.y2)/2,C.orange,'M')},
+ text:`<p>The <b>distance formula</b> is just the <b>Pythagorean theorem</b> in disguise. Δx and Δy are the legs of a right triangle, and the distance is the hypotenuse.</p>
+ <ul><li>The <b>midpoint</b> is the average of the x's and the average of the y's.</li>
+ <li><b>Slope</b> = Δy / Δx, the same idea as in linear functions.</li>
+ <li>In 3D the distance formula just adds another term: √(Δx<sup>2</sup> + Δy<sup>2</sup> + Δz<sup>2</sup>).</li></ul>`,
+ tip:`Try A = (0,0) and B = (3,4). The distance is exactly 5, the famous 3-4-5 triangle.`,
+ q:`Distance from (1, 2) to (7, 10)?`,a:`√(6² + 8²) = √100 = <b>10</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'The Pythagorean Theorem',
+ formula:`a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup>`,
+ params:[['a',1,6,0.1,3,'Leg a'],['b',1,6,0.1,4,'Leg b']],
+ view:p=>({x:[-p.b-1,p.a+p.b+1],y:[-p.a-1,p.a+p.b+1],equal:true,noGrid:true}),
+ live:p=>{const c=Math.hypot(p.a,p.b);return `a<sup>2</sup> = ${n(p.a*p.a)} &nbsp; b<sup>2</sup> = ${n(p.b*p.b)}<br>c<sup>2</sup> = ${n(p.a*p.a)} + ${n(p.b*p.b)} = ${n(c*c)}<br>c = <b>${n(c,3)}</b><br>Angles: ${n(Math.atan2(p.b,p.a)*180/PI,1)}°, ${n(Math.atan2(p.a,p.b)*180/PI,1)}°, 90°`},
+ draw:(P,p)=>{const a=p.a,b=p.b;P.poly([[0,0],[a,0],[a,-a],[0,-a]],C.blue,2,'rgba(91,157,255,.22)');P.poly([[0,0],[0,b],[-b,b],[-b,0]],C.orange,2,'rgba(255,169,77,.22)');P.poly([[a,0],[0,b],[b,a+b],[a+b,a]],C.green,2,'rgba(61,220,151,.22)');
+  P.poly([[0,0],[a,0],[0,b]],C.white,3,'rgba(255,255,255,.1)');P.poly([[0.35,0],[0.35,0.35],[0,0.35]],C.white,1.2,null,false);
+  P.txt(`a² = ${n(a*a)}`,a/2,-a/2,C.blue,0,0,'center',14);P.txt(`b² = ${n(b*b)}`,-b/2,b/2,C.orange,0,0,'center',14);P.txt(`c² = ${n(a*a+b*b)}`,(a+b)/2,(a+b)/2,C.green,0,0,'center',14);
+  P.txt('a',a/2,0,C.white,0,-12,'center');P.txt('b',0,b/2,C.white,10,0);P.txt('c',a/2,b/2,C.white,10,-10)},
+ text:`<p>In any <b>right triangle</b>, the square on the hypotenuse (the side opposite the right angle) has the same area as the other two squares combined.</p>
+ <p>You can literally see it: the blue and orange areas add up to the green area.</p>
+ <ul><li><b>Pythagorean triples</b> are whole-number solutions: 3-4-5, 5-12-13, 8-15-17, 7-24-25.</li>
+ <li>It also works backwards: if a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup>, the triangle must have a right angle.</li>
+ <li>It's the basis of the distance formula, trigonometry (sin<sup>2</sup> + cos<sup>2</sup> = 1) and vector lengths.</li></ul>`,
+ tip:`Set a = 3 and b = 4: c² = 25 and c = 5 exactly. Try finding 5-12-13 too (you'll need a calculator for 12, since the sliders stop at 6).`,
+ q:`A ladder 13 m long leans on a wall with its base 5 m out. How high does it reach?`,a:`√(13² − 5²) = √144 = <b>12 m</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'Circles',
+ formula:`(x − h)<sup>2</sup> + (y − k)<sup>2</sup> = r<sup>2</sup>`,
+ params:[['h',-6,6,0.1,1,'Center x h'],['k',-6,6,0.1,-1,'Center y k'],['r',0.5,7,0.1,4,'Radius r'],['t',0,6.28,0.01,0.8,'Point angle']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>`(x${sg(-p.h)})<sup>2</sup> + (y${sg(-p.k)})<sup>2</sup> = ${n(p.r*p.r)}<br>Expanded: x<sup>2</sup> + y<sup>2</sup>${sg(-2*p.h)}x${sg(-2*p.k)}y${sg(p.h*p.h+p.k*p.k-p.r*p.r)} = 0<br>Circumference 2πr = ${n(TAU*p.r)}<br>Area πr<sup>2</sup> = ${n(PI*p.r*p.r)}`,
+ draw:(P,p)=>{P.circle(p.h,p.k,p.r,C.blue,3,'rgba(91,157,255,.08)');const x=p.h+p.r*Math.cos(p.t),y=p.k+p.r*Math.sin(p.t);P.seg(p.h,p.k,x,y,C.orange,2.5);P.seg(p.h,p.k,x,p.k,C.red,1.5,[4,4]);P.seg(x,p.k,x,y,C.green,1.5,[4,4]);P.pt(p.h,p.k,C.white,`(${n(p.h)}, ${n(p.k)})`);P.pt(x,y,C.orange,`(${n(x)}, ${n(y)})`);P.txt('r',(p.h+x)/2,(p.k+y)/2,C.orange,-10,-8)},
+ text:`<p>A <b>circle</b> is every point at the same distance r from a center (h, k). The equation is the distance formula squared: the dashed red and green legs and the radius make a right triangle.</p>
+ <ul><li><b>Circumference</b> C = 2πr and <b>area</b> A = πr<sup>2</sup>.</li>
+ <li><b>π ≈ 3.14159…</b> is the ratio of any circle's circumference to its diameter. It's irrational, so its digits never repeat.</li>
+ <li>An <b>arc</b> of angle θ (in radians) has length rθ. A <b>sector</b> has area ½r<sup>2</sup>θ.</li>
+ <li>A tangent line touches the circle at one point and is perpendicular to the radius there.</li></ul>`,
+ tip:`Drag the point angle around. The coordinates always satisfy the equation, and the orange radius never changes length.`,
+ q:`Center and radius of x² + y² − 6x + 4y − 12 = 0?`,a:`Complete the square: (x−3)² + (y+2)² = 25. <b>Center (3, −2), r = 5</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'The Unit Circle — sin, cos & tan',
+ formula:`(cos θ, sin θ) &nbsp;&nbsp; tan θ = ${F('sin θ','cos θ')} &nbsp;&nbsp; sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1`,
+ params:[['t',0,6.283,0.005,0.8,'Angle θ (radians)']],
+ view:{x:[-1.5,8.4],y:[-1.6,1.6],equal:true},
+ live:p=>{const t=p.t;return `θ = ${n(t,3)} rad = ${n(t*180/PI,1)}°<br>cos θ = <span style="color:${C.red}">${n(Math.cos(t),4)}</span><br>sin θ = <span style="color:${C.blue}">${n(Math.sin(t),4)}</span><br>tan θ = <span style="color:${C.green}">${Math.abs(Math.cos(t))<1e-6?'undefined':n(Math.tan(t),4)}</span><br>sin<sup>2</sup> + cos<sup>2</sup> = ${n(Math.sin(t)**2+Math.cos(t)**2,4)}`},
+ draw:(P,p)=>{const t=p.t,c=Math.cos(t),s=Math.sin(t),x0=1.8;P.circle(0,0,1,C.gray,1.5);
+  P.seg(x0,0,x0+TAU,0,'rgba(255,255,255,.35)',1);for(const k of[1,2,3,4])P.txt(['π/2','π','3π/2','2π'][k-1],x0+k*PI/2,0,C.gray,0,12,'center',11);
+  P.param(u=>x0+u,u=>Math.sin(u),0,TAU,'rgba(91,157,255,.3)',2);P.param(u=>x0+u,u=>Math.sin(u),0,t,C.blue,3);
+  P.param(u=>0.22*Math.cos(u),u=>0.22*Math.sin(u),0,t,C.yellow,2);
+  if(Math.abs(c)>0.03){const tn=s/c;if(Math.abs(tn)<1.5){P.seg(1,0,1,tn,C.green,2.5);P.seg(0,0,1,tn,'rgba(61,220,151,.5)',1,[3,3]);P.txt('tan',1,tn/2,C.green,6,0,'left',11)}}
+  P.seg(0,0,c,s,C.white,2);P.seg(0,0,c,0,C.red,4);P.seg(c,0,c,s,C.blue,4);P.seg(c,s,x0+t,s,'rgba(255,255,255,.35)',1,[4,4]);
+  P.pt(c,s,C.white);P.pt(x0+t,s,C.blue);P.txt('cos',c/2,0,C.red,0,s>=0?13:-11,'center',11);P.txt('sin',c,s/2,C.blue,c>=0?6:-6,0,c>=0?'left':'right',11);P.txt('θ',0.3*Math.cos(t/2),0.3*Math.sin(t/2),C.yellow,4,0,'left',11);P.txt('y = sin θ',x0+5.2,1.15,C.blue,0,0,'center',12)},
+ text:`<p>Put a point on a circle of radius 1. Going θ around from the positive x-axis, its <b>x-coordinate is cos θ</b> (red) and its <b>y-coordinate is sin θ</b> (blue).</p>
+ <ul><li>Tracking the height as θ grows draws the <b>sine wave</b> on the right.</li>
+ <li><b>SOH CAH TOA</b> in a right triangle: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.</li>
+ <li>Pythagoras on the triangle gives <b>sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1</b> for every angle.</li>
+ <li><b>Radians:</b> θ in radians is the arc length on the unit circle. A full turn is 2π rad = 360°, and 1 rad ≈ 57.3°.</li></ul>
+ <p><b>Special angles:</b> sin 30° = ½, sin 45° = √2/2, sin 60° = √3/2. (Cos is the same list in reverse.)</p>`,
+ tip:`Press ▶ Animate and watch the point and the wave move together. Pause at π/2 (90°), where tan is undefined.`,
+ q:`What is cos(π) and sin(π)?`,a:`At π (180°) the point is at (−1, 0), so <b>cos π = −1, sin π = 0</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'Sine Waves — Amplitude, Period & Phase',
+ formula:`y = A · sin(Bx + C) + D`,
+ params:[['A',-3,3,0.1,2,'Amplitude A'],['B',0.2,4,0.05,1,'Frequency B'],['C',-3.14,3.14,0.01,0,'Phase C'],['D',-2,2,0.1,0,'Vertical shift D']],
+ view:{x:[-2*PI,2*PI],y:[-4.5,4.5],piX:true},
+ live:p=>`y = ${n(p.A)} sin(${n(p.B)}x${sg(p.C)})${sg(p.D)}<br>Amplitude |A| = ${n(Math.abs(p.A))}<br>Period ${F('2π','B')} = ${n(TAU/p.B,3)}<br>Phase shift −C/B = ${n(-p.C/p.B,3)}<br>Midline y = ${n(p.D)}, range [${n(p.D-Math.abs(p.A))}, ${n(p.D+Math.abs(p.A))}]`,
+ draw:(P,p)=>{P.fn(Math.sin,'rgba(154,161,189,.35)',2,[5,5]);P.hline(p.D,'rgba(179,136,255,.6)');P.hline(p.D+Math.abs(p.A),'rgba(255,212,59,.3)',[2,5]);P.hline(p.D-Math.abs(p.A),'rgba(255,212,59,.3)',[2,5]);P.fn(x=>p.A*Math.sin(p.B*x+p.C)+p.D,C.blue,3);
+  const x0=-p.C/p.B;P.pt(x0,p.D,C.orange,'start');P.seg(x0,p.D-3.9,x0+TAU/p.B,p.D-3.9,C.green,2);P.txt('one period',x0+PI/p.B,p.D-3.9,C.green,0,-11,'center',11)},
+ text:`<p>Sine waves describe anything that repeats smoothly: sound, light, tides, alternating current, a swinging pendulum.</p>
+ <ul><li><b>Amplitude |A|</b>: height from the midline to a peak (yellow lines).</li>
+ <li><b>Period 2π/B</b>: length of one full cycle (green bar). A bigger B squeezes the wave. Frequency = 1/period.</li>
+ <li><b>Phase shift −C/B</b>: slides the wave left or right.</li>
+ <li><b>D</b>: moves the midline (purple) up or down.</li></ul>
+ <p>Cosine is just sine shifted: <span class="m">cos x = sin(x + π/2)</span>. The faint grey curve is the original sin x.</p>`,
+ tip:`Set C = 1.57 (π/2). The blue wave becomes exactly cos x.`,
+ q:`Period of y = 3 sin(4x)?`,a:`2π/4 = <b>π/2</b> ≈ 1.571.`});
+
+add({cat:'Geometry & Trigonometry',title:'sin, cos & tan Side by Side',
+ formula:`tan x = ${F('sin x','cos x')} &nbsp;&nbsp; asymptotes at x = ${F('π','2')} + kπ`,
+ params:[['x0',-6.28,6.28,0.01,0.9,'x']],
+ view:{x:[-2*PI,2*PI],y:[-4,4],piX:true},
+ live:p=>`sin(${n(p.x0)}) = ${n(Math.sin(p.x0),4)}<br>cos(${n(p.x0)}) = ${n(Math.cos(p.x0),4)}<br>tan(${n(p.x0)}) = ${Math.abs(Math.cos(p.x0))<1e-6?'undefined':n(Math.tan(p.x0),4)}<br>Also: sec = 1/cos, csc = 1/sin, cot = 1/tan`,
+ draw:(P,p)=>{for(let k=-3;k<=2;k++)P.vline(PI/2+k*PI,'rgba(255,92,122,.35)');P.fn(Math.sin,C.blue,2.5);P.fn(Math.cos,C.red,2.5);P.fn(Math.tan,C.green,2.8);P.vline(p.x0,'rgba(255,255,255,.3)',[3,4]);
+  P.pt(p.x0,Math.sin(p.x0),C.blue);P.pt(p.x0,Math.cos(p.x0),C.red);if(Math.abs(Math.tan(p.x0))<6)P.pt(p.x0,Math.tan(p.x0),C.green);
+  P.txt('sin',-5.6,Math.sin(-5.6),C.blue,0,-14);P.txt('cos',-5.6,Math.cos(-5.6),C.red,0,-14);P.txt('tan',1.1,Math.tan(1.1),C.green,8,0)},
+ text:`<p>All three trig functions are <b>periodic</b>: sin and cos repeat every 2π, and tan repeats every π.</p>
+ <ul><li><b>tan x = sin x / cos x</b>. Wherever cos x = 0, tan has a vertical asymptote (red dashes).</li>
+ <li>tan x is the <b>slope</b> of the line at angle x.</li>
+ <li><b>Key identities:</b> sin(−x) = −sin x (odd), cos(−x) = cos x (even), sin(2x) = 2 sin x cos x, cos(2x) = cos<sup>2</sup>x − sin<sup>2</sup>x.</li>
+ <li><b>Inverse trig</b> (arcsin, arccos, arctan) gives you the angle when you know the ratio.</li></ul>`,
+ tip:`Find x where the blue and red curves cross. tan is exactly 1 there (x = π/4).`,
+ q:`In a right triangle, opposite = 5 and adjacent = 5. What's the angle?`,a:`tan θ = 1, so θ = arctan(1) = <b>45°</b> (π/4).`});
+
+add({cat:'Geometry & Trigonometry',title:'Ellipses',
+ formula:`${F('(x − h)<sup>2</sup>','a<sup>2</sup>')} + ${F('(y − k)<sup>2</sup>','b<sup>2</sup>')} = 1`,
+ params:[['a',0.5,8,0.1,6,'Horizontal radius a'],['b',0.5,8,0.1,3.5,'Vertical radius b'],['h',-3,3,0.1,0,'h'],['k',-3,3,0.1,0,'k'],['t',0,6.28,0.01,1,'Point position']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>{const c=Math.sqrt(Math.abs(p.a*p.a-p.b*p.b)),big=Math.max(p.a,p.b);return `Foci distance c = √|a<sup>2</sup> − b<sup>2</sup>| = ${n(c)}<br>d₁ + d₂ = 2·${n(big)} = <b>${n(2*big)}</b> (always!)<br>Eccentricity e = c/${n(big)} = ${n(c/big,3)}<br>Area = πab = ${n(PI*p.a*p.b)}`},
+ draw:(P,p)=>{const c=Math.sqrt(Math.abs(p.a*p.a-p.b*p.b)),hor=p.a>=p.b;const f1=hor?[p.h-c,p.k]:[p.h,p.k-c],f2=hor?[p.h+c,p.k]:[p.h,p.k+c];P.param(t=>p.h+p.a*Math.cos(t),t=>p.k+p.b*Math.sin(t),0,TAU,C.blue,3);
+  const x=p.h+p.a*Math.cos(p.t),y=p.k+p.b*Math.sin(p.t);P.seg(f1[0],f1[1],x,y,C.orange,2);P.seg(f2[0],f2[1],x,y,C.green,2);P.pt(f1[0],f1[1],C.orange,'F₁');P.pt(f2[0],f2[1],C.green,'F₂');P.pt(x,y,C.white);
+  P.txt('d₁ = '+n(Math.hypot(x-f1[0],y-f1[1])),(x+f1[0])/2,(y+f1[1])/2,C.orange,0,-10,'center',12);P.txt('d₂ = '+n(Math.hypot(x-f2[0],y-f2[1])),(x+f2[0])/2,(y+f2[1])/2,C.green,0,14,'center',12)},
+ text:`<p>An <b>ellipse</b> is a stretched circle. It's the set of points where the <b>sum of the distances to two foci</b> stays constant.</p>
+ <ul><li>Drag the point: d₁ + d₂ never changes. That's how gardeners draw ellipses with two pins and a loop of string.</li>
+ <li><b>Eccentricity</b> e = c/a measures how stretched it is: 0 is a circle, close to 1 is very flat.</li>
+ <li><b>Planets orbit in ellipses</b> with the Sun at one focus (Kepler's first law). Earth's orbit has e ≈ 0.017, almost a circle.</li></ul>`,
+ tip:`Make a = b. The foci merge into the center and you get a circle with e = 0.`,
+ q:`An ellipse has a = 5, b = 3. Where are the foci?`,a:`c = √(25 − 9) = 4, so the foci are at <b>(±4, 0)</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'Hyperbolas',
+ formula:`${F('x<sup>2</sup>','a<sup>2</sup>')} − ${F('y<sup>2</sup>','b<sup>2</sup>')} = 1 &nbsp;&nbsp; asymptotes y = ±${F('b','a')}x`,
+ params:[['a',0.5,6,0.1,2,'a'],['b',0.5,6,0.1,1.5,'b'],['t',-2.2,2.2,0.01,0.9,'Point position']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>{const c=Math.hypot(p.a,p.b);return `Foci: (±${n(c)}, 0) with c = √(a<sup>2</sup> + b<sup>2</sup>)<br>|d₁ − d₂| = 2a = <b>${n(2*p.a)}</b> (always!)<br>Asymptotes: y = ±${n(p.b/p.a,3)}x<br>Eccentricity: ${n(c/p.a,3)} (&gt; 1)`},
+ draw:(P,p)=>{const c=Math.hypot(p.a,p.b);P.fn(x=>p.b/p.a*x,'rgba(255,92,122,.45)',1.4,[6,5]);P.fn(x=>-p.b/p.a*x,'rgba(255,92,122,.45)',1.4,[6,5]);P.box(-p.a,-p.b,p.a,p.b,null,'rgba(255,255,255,.18)');
+  P.param(t=>p.a*Math.cosh(t),t=>p.b*Math.sinh(t),-3.5,3.5,C.blue,3);P.param(t=>-p.a*Math.cosh(t),t=>p.b*Math.sinh(t),-3.5,3.5,C.blue,3);
+  const x=p.a*Math.cosh(p.t),y=p.b*Math.sinh(p.t);P.seg(-c,0,x,y,C.orange,2);P.seg(c,0,x,y,C.green,2);P.pt(-c,0,C.orange,'F₁');P.pt(c,0,C.green,'F₂');P.pt(x,y,C.white);P.pt(p.a,0,C.yellow,null,3.5);P.pt(-p.a,0,C.yellow,null,3.5)},
+ text:`<p>A <b>hyperbola</b> is where the <b>difference of the distances</b> to two foci is constant (2a). It has two mirror-image branches.</p>
+ <ul><li>Far from the center, the branches hug the <b>asymptotes</b> y = ±(b/a)x. These are the diagonals of the faint a × b box.</li>
+ <li>Ellipse, parabola and hyperbola are all <b>conic sections</b>: the shapes you get by slicing a cone at different angles.</li>
+ <li>Comets that pass the Sun only once follow hyperbolic paths, and GPS-style positioning uses hyperbolas too.</li></ul>`,
+ tip:`Make b much larger than a, then much smaller. The asymptotes and the branches open and close together.`,
+ q:`Asymptotes of x²/9 − y²/16 = 1?`,a:`a = 3, b = 4, so <b>y = ±(4/3)x</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'Parabola: Focus & Directrix',
+ formula:`y = ${F('x<sup>2</sup>','4p')} &nbsp;&nbsp; focus (0, p) &nbsp; directrix y = −p`,
+ params:[['p',0.25,3,0.05,1,'Focal length p'],['x0',-7,7,0.05,3,'Point x']],
+ view:{x:[-8,8],y:[-4,10],equal:true},
+ live:p=>{const y=p.x0**2/(4*p.p);return `Point: (${n(p.x0)}, ${n(y)})<br>Distance to focus = ${n(Math.hypot(p.x0,y-p.p),3)}<br>Distance to directrix = ${n(y+p.p,3)}<br><b>They're always equal!</b>`},
+ draw:(P,p)=>{const f=x=>x*x/(4*p.p),y=f(p.x0);P.hline(-p.p,C.red,[7,5],2);P.fn(f,C.blue,3);P.seg(p.x0,y,0,p.p,C.orange,2);P.seg(p.x0,y,p.x0,-p.p,C.green,2);P.pt(0,p.p,C.orange,'focus');P.pt(p.x0,y,C.white);P.pt(p.x0,-p.p,C.green,null,3.5);P.txt('directrix',-7.5,-p.p,C.red,0,-10);
+  for(const xx of[-5,-2.5,2.5,5]){const yy=f(xx);if(yy<12){P.seg(xx,12,xx,yy,'rgba(255,212,59,.35)',1.2);P.seg(xx,yy,0,p.p,'rgba(255,212,59,.35)',1.2)}}},
+ text:`<p>A <b>parabola</b> is every point that is <b>equally far from a point (the focus) and a line (the directrix)</b>. The orange and green segments are always the same length.</p>
+ <p><b>The reflective property:</b> rays coming straight down (faint yellow) all bounce off the parabola and meet at the focus. That's why <b>satellite dishes, telescope mirrors and car headlights</b> are parabolic.</p>
+ <ul><li>A larger p gives a wider parabola, because the focus sits further from the vertex.</li>
+ <li>Thrown objects (ignoring air) follow parabolic paths.</li></ul>`,
+ tip:`Drag the point anywhere and compare the two distances in the panel.`,
+ q:`Where is the focus of y = x²/8?`,a:`4p = 8 → p = 2. <b>Focus (0, 2)</b>, directrix y = −2.`});
+
+add({cat:'Geometry & Trigonometry',title:'Polar Curves — Roses',
+ formula:`r = a · cos(kθ)`,
+ params:[['a',1,8,0.1,6,'Petal length a'],['k',0.5,9,0.5,4,'k (petal number)']],
+ view:{x:[-9,9],y:[-9,9],equal:true,noGrid:true},
+ live:p=>{const k=p.k;let petals=Number.isInteger(k)?(k%2?k:2*k):'more complex pattern';return `r = ${n(p.a)} cos(${n(k)}θ)<br>Petals: ${petals}<br>${Number.isInteger(k)?(k%2?'odd k → k petals':'even k → 2k petals'):'fractional k → overlapping loops'}`},
+ draw:(P,p)=>{P.polarGrid(8);P.seg(-9,0,9,0,'rgba(255,255,255,.3)',1);P.seg(0,-9,0,9,'rgba(255,255,255,.3)',1);P.polar(t=>p.a*Math.cos(p.k*t),0,4*PI,C.pink,2.6,4000)},
+ text:`<p>In <b>polar coordinates</b> a point is (r, θ): distance from the origin and angle. Convert with <span class="m">x = r cos θ, y = r sin θ</span>, and back with <span class="m">r = √(x<sup>2</sup>+y<sup>2</sup>)</span>.</p>
+ <p>Some shapes are much simpler in polar form. A circle of radius 3 is just <b>r = 3</b>, and roses like this one are one short formula.</p>
+ <ul><li>For whole-number k: odd k gives <b>k petals</b>, even k gives <b>2k petals</b>.</li>
+ <li>The faint rings show r = 1, 2, 3, … and the spokes are every 30°.</li></ul>`,
+ tip:`Try k = 2.5 or 1.5 for overlapping patterns, then animate k.`,
+ q:`How many petals does r = cos(5θ) have?`,a:`k = 5 is odd, so <b>5 petals</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'Polar Curves — Limaçons & Cardioids',
+ formula:`r = a + b · cos θ`,
+ params:[['a',0,6,0.1,3,'a'],['b',0,6,0.1,3,'b']],
+ view:{x:[-6,12],y:[-8,8],equal:true,noGrid:true},
+ live:p=>`r = ${n(p.a)} + ${n(p.b)} cos θ<br>${Math.abs(p.a-p.b)<0.05?'a = b → <b>cardioid</b> (heart shape)':p.a<p.b?'a &lt; b → limaçon <b>with inner loop</b>':p.a<2*p.b?'b &lt; a &lt; 2b → <b>dimpled</b> limaçon':'a ≥ 2b → <b>convex</b> limaçon'}`,
+ draw:(P,p)=>{P.polarGrid(11);P.seg(-6,0,12,0,'rgba(255,255,255,.3)',1);P.seg(0,-8,0,8,'rgba(255,255,255,.3)',1);P.polar(t=>p.a+p.b*Math.cos(t),0,TAU,C.cyan,3)},
+ text:`<p>The <b>limaçon</b> family changes shape as the ratio a : b changes:</p>
+ <ul><li>a &lt; b: an <b>inner loop</b> appears, because r goes negative for some angles.</li>
+ <li>a = b: a <b>cardioid</b> (heart). You can see this shape as the bright curve of light inside a coffee mug.</li>
+ <li>a &gt; b: a smooth dimpled or convex oval.</li></ul>
+ <p>A negative r means "go backwards": the point is plotted in the opposite direction of θ.</p>`,
+ tip:`Set a = b = 3 for the cardioid, then slowly shrink a to grow the inner loop.`,
+ q:`What shape is r = 2 + 2cos θ?`,a:`a = b, so it's a <b>cardioid</b>.`});
+
+add({cat:'Geometry & Trigonometry',title:'Spirals',
+ formula:`Archimedean r = aθ &nbsp;&nbsp;|&nbsp;&nbsp; Logarithmic r = e<sup>bθ</sup>`,
+ params:[['a',0.05,1,0.01,0.3,'Archimedean a'],['b',0.05,0.4,0.005,0.15,'Logarithmic b'],['turns',1,6,0.1,3.5,'Turns']],
+ view:{x:[-12,12],y:[-12,12],equal:true,noGrid:true},
+ live:p=>`Archimedean: gap between turns = 2πa = ${n(TAU*p.a)} (constant)<br>Log spiral: grows ×e<sup>2πb</sup> = ×${n(Math.exp(TAU*p.b))} per turn`,
+ draw:(P,p)=>{P.polarGrid(12);const T=p.turns*TAU;P.polar(t=>p.a*t,0,T,C.yellow,2.6);P.polar(t=>0.4*Math.exp(p.b*t),-4,T,C.purple,2.6);P.txt('Archimedean',-11,11,C.yellow);P.txt('Logarithmic',-11,10,C.purple)},
+ text:`<p><b>Archimedean spiral</b> (yellow): r grows <i>linearly</i> with angle, so the gaps between turns are evenly spaced, like a coiled rope or a vinyl record groove.</p>
+ <p><b>Logarithmic spiral</b> (purple): r grows <i>exponentially</i>, so each turn is a fixed multiple bigger. It looks the same at every scale (it's <b>self-similar</b>). Nautilus shells, hurricanes and galaxy arms follow it.</p>
+ <p>The two spirals are the polar versions of linear and exponential growth.</p>`,
+ tip:`Increase the turns: the yellow gaps stay equal, while the purple gaps explode.`,
+ q:`Which spiral has evenly-spaced coils?`,a:`The <b>Archimedean</b> spiral (r = aθ).`});
+
+add({cat:'Geometry & Trigonometry',title:'Parametric Curves — Lissajous Figures',
+ formula:`x = sin(a t + δ), &nbsp; y = sin(b t)`,
+ params:[['a',1,8,1,3,'x frequency a'],['b',1,8,1,2,'y frequency b'],['d',0,3.14,0.01,1.57,'Phase δ']],
+ view:{x:[-1.3,1.3],y:[-1.3,1.3],equal:true},anim:'d',
+ live:p=>`x = sin(${p.a}t${sg(p.d)}), y = sin(${p.b}t)<br>Frequency ratio a : b = ${p.a} : ${p.b}`,
+ draw:(P,p)=>{P.param(t=>Math.sin(p.a*t+p.d),t=>Math.sin(p.b*t),0,TAU,C.green,2.5,3000)},
+ text:`<p>A <b>parametric curve</b> gives x and y as separate functions of a third variable t (think of t as time). The point traces a path as t runs.</p>
+ <ul><li><b>Lissajous figures</b> combine two waves at right angles. The ratio a : b sets the pattern, and δ twists it.</li>
+ <li>Engineers see these on oscilloscopes when comparing two signals.</li>
+ <li>A circle is the parametric curve (cos t, sin t), and projectile motion is (v·t, h − ½gt<sup>2</sup>).</li></ul>`,
+ tip:`Press Animate. The figure appears to rotate in 3D as the phase δ changes.`,
+ q:`What curve is x = cos t, y = sin t for 0 ≤ t ≤ 2π?`,a:`The <b>unit circle</b>.`});
+
+/* ===== CALCULUS ===== */
+add({cat:'Calculus',title:'Limits — Approaching a Value',
+ formula:`${'lim'}<sub>x→0</sub> ${F('sin x','x')} = 1`,
+ params:[['h',0.01,4,0.01,2,'Distance from 0 (h)']],
+ view:{x:[-10,10],y:[-0.5,1.4]},
+ live:p=>{const f=x=>Math.sin(x)/x;return `f(${n(p.h)}) = ${n(f(p.h),6)}<br>f(−${n(p.h)}) = ${n(f(-p.h),6)}<br>f(0.1) = ${n(f(0.1),6)}<br>f(0.001) = ${n(f(0.001),8)}<br>f(0) = 0/0 → <b>undefined</b>, but the limit is 1`},
+ draw:(P,p)=>{const f=x=>Math.abs(x)<1e-9?NaN:Math.sin(x)/x;P.hline(1,'rgba(255,212,59,.45)');P.fn(f,C.blue,3);P.box(-p.h,0.9-0.02,p.h,1.1,'rgba(255,169,77,.08)');P.vline(p.h,'rgba(255,169,77,.5)');P.vline(-p.h,'rgba(255,169,77,.5)');P.pt(p.h,f(p.h),C.orange,n(f(p.h),4));P.pt(-p.h,f(-p.h),C.orange);P.pt(0,1,C.yellow,'hole at (0, 1)',5.5,true)},
+ text:`<p>A <b>limit</b> asks: "as x gets closer and closer to a value, what does f(x) get close to?" It doesn't matter what happens <i>exactly at</i> that value.</p>
+ <p>Here, sin(x)/x is undefined at 0 (because 0/0), but shrink h and the orange points squeeze toward height 1. So the limit is 1.</p>
+ <ul><li>One-sided limits: x → a<sup>+</sup> (from the right) and x → a<sup>−</sup> (from the left). The full limit exists only if both agree.</li>
+ <li>Limits at infinity describe asymptotes: lim<sub>x→∞</sub> 1/x = 0.</li>
+ <li>A famous one: lim<sub>n→∞</sub> (1 + 1/n)<sup>n</sup> = <b>e</b>.</li></ul>
+ <p>Limits are the foundation of calculus: <b>derivatives</b> and <b>integrals</b> are both defined with them.</p>`,
+ tip:`Drag h down toward 0 and watch the value approach 1.000000 in the panel.`,
+ q:`lim<sub>x→2</sub> (x² − 4)/(x − 2) = ?`,a:`Factor: (x−2)(x+2)/(x−2) = x + 2 → <b>4</b>.`});
+
+add({cat:'Calculus',title:'The Derivative — Slope of a Curve',
+ formula:`f′(x) = lim<sub>h→0</sub> ${F('f(x + h) − f(x)','h')}`,
+ params:[['x0',-3,3,0.01,0.6,'Point x'],['h',-2.5,2.5,0.01,1.8,'Gap h']],
+ view:{x:[-4.5,4.5],y:[-3,5]},
+ live:p=>{const f=x=>0.15*x**3-x+1,d=x=>0.45*x*x-1;const h=Math.abs(p.h)<0.001?0.001:p.h;const s=(f(p.x0+h)-f(p.x0))/h;return `f(x) = 0.15x<sup>3</sup> − x + 1<br>Secant slope (h = ${n(h)}): <span style="color:${C.orange}">${n(s,4)}</span><br>True derivative f′(${n(p.x0)}) = <span style="color:${C.green}">${n(d(p.x0),4)}</span><br>Difference: ${n(s-d(p.x0),4)}`},
+ draw:(P,p)=>{const f=x=>0.15*x**3-x+1,d=x=>0.45*x*x-1,h=Math.abs(p.h)<0.001?0.001:p.h,x0=p.x0,y0=f(x0),x1=x0+h,y1=f(x1);P.fn(f,C.blue,3);P.fn(x=>y0+d(x0)*(x-x0),C.green,2);P.fn(x=>y0+(y1-y0)/h*(x-x0),C.orange,2,[7,5]);
+  P.seg(x0,y0,x1,y0,'rgba(255,255,255,.4)',1,[3,3]);P.seg(x1,y0,x1,y1,'rgba(255,255,255,.4)',1,[3,3]);P.txt('h',(x0+x1)/2,y0,C.gray,0,12,'center');P.pt(x0,y0,C.green,'x');P.pt(x1,y1,C.orange,'x + h')},
+ text:`<p>The <b>derivative</b> f′(x) is the <b>instantaneous rate of change</b>: the slope of the curve at one point.</p>
+ <ul><li>The orange dashed <b>secant line</b> joins two points a gap h apart. Its slope is the average rate of change.</li>
+ <li>As <b>h → 0</b>, the secant turns into the green <b>tangent line</b>. Its slope is the derivative.</li></ul>
+ <p><b>Rules you'll use constantly:</b><br>Power: (x<sup>n</sup>)′ = nx<sup>n−1</sup> &nbsp;·&nbsp; (e<sup>x</sup>)′ = e<sup>x</sup> &nbsp;·&nbsp; (sin x)′ = cos x &nbsp;·&nbsp; (ln x)′ = 1/x<br>Product: (fg)′ = f′g + fg′ &nbsp;·&nbsp; Chain: (f(g(x)))′ = f′(g(x))·g′(x)</p>
+ <p>Real meaning: if position is f(t), then f′(t) is <b>velocity</b> and f″(t) is <b>acceleration</b>.</p>`,
+ tip:`Shrink h toward 0 from both sides. The orange line snaps onto the green tangent.`,
+ q:`Derivative of 3x⁴ − 5x + 7?`,a:`Power rule: <b>12x³ − 5</b>.`});
+
+const DF=[
+ {n:'x²',f:x=>x*x,d:x=>2*x,dd:x=>2,ft:'x<sup>2</sup>',dt:'2x',ddt:'2'},
+ {n:'x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,dd:x=>6*x,ft:'x<sup>3</sup> − 3x',dt:'3x<sup>2</sup> − 3',ddt:'6x'},
+ {n:'sin x',f:Math.sin,d:Math.cos,dd:x=>-Math.sin(x),ft:'sin x',dt:'cos x',ddt:'−sin x'},
+ {n:'eˣ',f:Math.exp,d:Math.exp,dd:Math.exp,ft:'e<sup>x</sup>',dt:'e<sup>x</sup>',ddt:'e<sup>x</sup>'},
+ {n:'ln x',f:x=>x>0?Math.log(x):NaN,d:x=>x>0?1/x:NaN,dd:x=>x>0?-1/(x*x):NaN,ft:'ln x',dt:'1/x',ddt:'−1/x<sup>2</sup>'},
+ {n:'1/x',f:x=>1/x,d:x=>-1/(x*x),dd:x=>2/x**3,ft:'1/x',dt:'−1/x<sup>2</sup>',ddt:'2/x<sup>3</sup>'}];
+add({cat:'Calculus',title:'A Function and Its Derivative',
+ formula:`f(x) &nbsp;→&nbsp; f′(x) &nbsp;→&nbsp; f″(x)`,
+ params:[['fi','choice',DF.map(o=>o.n),1,'Function'],['x0',-3,3,0.01,1.5,'Point x']],
+ view:{x:[-4,4],y:[-5,5]},
+ live:p=>{const o=DF[p.fi];return `f(x) = ${o.ft}<br>f′(x) = <span style="color:${C.orange}">${o.dt}</span><br>f″(x) = <span style="color:${C.purple}">${o.ddt}</span><br>At x = ${n(p.x0)}: f = ${n(o.f(p.x0))}, slope f′ = ${n(o.d(p.x0))}<br>${o.d(p.x0)>0?'f is increasing ↗':o.d(p.x0)<0?'f is decreasing ↘':'flat'} · ${o.dd(p.x0)>0?'concave up ∪':o.dd(p.x0)<0?'concave down ∩':''}`},
+ draw:(P,p)=>{const o=DF[p.fi],x0=p.x0,y0=o.f(x0),m=o.d(x0);P.fn(o.dd,'rgba(179,136,255,.55)',1.8,[6,5]);P.fn(o.f,C.blue,3);P.fn(o.d,C.orange,2.6);if(isFinite(y0)&&isFinite(m)){P.fn(x=>y0+m*(x-x0),'rgba(61,220,151,.8)',1.6);P.seg(x0,y0,x0,m,'rgba(255,255,255,.35)',1,[3,3]);P.pt(x0,y0,C.green,'slope '+n(m));P.pt(x0,m,C.orange,'f′ = '+n(m))}
+  roots(o.d,-4,4).forEach(r=>{const y=o.f(r);if(isFinite(y))P.pt(r,y,C.yellow,null,4.5)});P.txt('— f   — f′   - - f″',-3.9,4.6,C.white,0,0,'left',12)},
+ text:`<p>The <b>height of the orange curve f′ equals the slope of the blue curve f</b> at the same x.</p>
+ <ul><li>Where f′ &gt; 0, f is <b>increasing</b>. Where f′ &lt; 0, f is <b>decreasing</b>.</li>
+ <li>Where f′ = 0, f has a horizontal tangent, which is often a <b>maximum or minimum</b> (yellow dots). This is how calculus solves <b>optimisation</b> problems.</li>
+ <li>The second derivative f″ (purple) measures <b>concavity</b>: f″ &gt; 0 means it curves up like a cup, f″ &lt; 0 means it curves down. Where it switches is an <b>inflection point</b>.</li></ul>
+ <p>Notice: e<sup>x</sup> is its own derivative, and sin → cos → −sin → −cos → sin cycles forever.</p>`,
+ tip:`Choose x³ − 3x and drag x to 1 and −1. The slope is 0 exactly where f′ crosses the axis.`,
+ q:`Where does f(x) = x² − 6x have its minimum?`,a:`f′(x) = 2x − 6 = 0 → <b>x = 3</b> (value −9).`});
+
+add({cat:'Calculus',title:'Riemann Sums — Area with Rectangles',
+ formula:`∫<sub>a</sub><sup>b</sup> f(x) dx ≈ Σ<sub>i=1</sub><sup>n</sup> f(x<sub>i</sub>) Δx, &nbsp;&nbsp; Δx = ${F('b − a','n')}`,
+ params:[['a',-3,3,0.1,-1,'a (start)'],['b',-3,5,0.1,4,'b (end)'],['N',1,100,1,6,'Rectangles n'],['m','choice',['Left','Right','Midpoint','Trapezoid'],0,'Method']],
+ view:{x:[-3.5,5.5],y:[-0.8,3.5]},
+ live:p=>{const r=riem(p);return `Δx = ${n(r.dx,4)}<br>${['Left','Right','Midpoint','Trapezoid'][p.m]} sum ≈ <b>${n(r.s,5)}</b><br>Exact integral = ${n(r.ex,5)}<br>Error = ${n(r.s-r.ex,5)}`},
+ draw:(P,p)=>{const f=x=>Math.sin(x)+1.5,r=riem(p);for(let i=0;i<p.N;i++){const xl=r.lo+i*r.dx,xr=xl+r.dx;if(p.m===3)P.poly([[xl,0],[xl,f(xl)],[xr,f(xr)],[xr,0]],'rgba(255,169,77,.9)',1,'rgba(255,169,77,.3)');else{const h=f(p.m===0?xl:p.m===1?xr:xl+r.dx/2);P.box(xl,0,xr,h,'rgba(255,169,77,.3)','rgba(255,169,77,.9)')}}P.fn(f,C.blue,3)},
+ text:`<p>How do you find the area under a curve? <b>Slice it into thin rectangles and add them up.</b></p>
+ <ul><li>Each rectangle has width Δx and height f(x) at some sample point (left edge, right edge, or middle).</li>
+ <li>More rectangles give a better approximation. In the <b>limit as n → ∞</b>, the sum becomes the exact <b>definite integral</b> ∫ f(x) dx.</li>
+ <li>The <b>trapezoid rule</b> uses slanted tops and is usually much more accurate. The midpoint rule is also very good.</li></ul>
+ <p>Here f(x) = sin x + 1.5, whose exact area is [−cos x + 1.5x] evaluated from a to b.</p>`,
+ tip:`Set n = 4 and compare the error for each method. Then push n to 100: all of them converge.`,
+ q:`Estimate ∫₀² x² dx with 2 right rectangles.`,a:`Δx = 1. Heights f(1) = 1 and f(2) = 4, so sum = <b>5</b>. (The exact answer is 8/3 ≈ 2.67, an overestimate.)`});
+function riem(p){const f=x=>Math.sin(x)+1.5,Fi=x=>-Math.cos(x)+1.5*x,lo=Math.min(p.a,p.b),hi=Math.max(p.a,p.b),dx=(hi-lo)/p.N;let s=0;for(let i=0;i<p.N;i++){const xl=lo+i*dx,xr=xl+dx;s+=(p.m===0?f(xl):p.m===1?f(xr):p.m===2?f(xl+dx/2):(f(xl)+f(xr))/2)*dx}return{lo,hi,dx,s,ex:Fi(hi)-Fi(lo)}}
+
+add({cat:'Calculus',title:'Integrals & the Fundamental Theorem',
+ formula:`∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a), &nbsp;&nbsp; where F′ = f`,
+ params:[['a',-6,6,0.05,0,'Lower limit a'],['b',-6,6,0.05,2.5,'Upper limit b']],
+ view:{x:[-2*PI,2*PI],y:[-2.4,2.4],piX:true},
+ live:p=>`f(x) = cos x, &nbsp; F(x) = sin x<br>∫<sub>${n(p.a)}</sub><sup>${n(p.b)}</sup> cos x dx = sin(${n(p.b)}) − sin(${n(p.a)})<br>= ${n(Math.sin(p.b),4)} − ${n(Math.sin(p.a),4)} = <b>${n(Math.sin(p.b)-Math.sin(p.a),4)}</b><br><span style="color:${C.green}">green</span> = positive area, <span style="color:${C.red}">red</span> = negative`,
+ draw:(P,p)=>{P.fillBetween(x=>Math.max(Math.cos(x),0),p.a,p.b,'rgba(61,220,151,.35)');P.fillBetween(x=>Math.min(Math.cos(x),0),p.a,p.b,'rgba(255,92,122,.35)');P.fn(Math.cos,C.blue,3);P.fn(x=>Math.sin(x)-Math.sin(p.a),C.orange,2.4,[7,5]);P.vline(p.a);P.vline(p.b);P.pt(p.b,Math.sin(p.b)-Math.sin(p.a),C.orange,'A(b) = '+n(Math.sin(p.b)-Math.sin(p.a)));P.txt('f(x) = cos x',-6,Math.cos(-6),C.blue,0,-14);P.txt('A(x) = ∫ₐˣ f',-6,Math.sin(-6)-Math.sin(p.a),C.orange,0,16)},
+ text:`<p>The <b>definite integral</b> ∫<sub>a</sub><sup>b</sup> f(x) dx is the <b>signed area</b> between the curve and the x-axis: area above counts positive, area below counts negative.</p>
+ <p>The <b>Fundamental Theorem of Calculus</b> connects the two halves of calculus:</p>
+ <ul><li>Let A(x) be the accumulated area from a up to x (dashed orange). Then <b>A′(x) = f(x)</b>: differentiating the area gives back the function.</li>
+ <li>So to find an area, find an <b>antiderivative</b> F (with F′ = f) and compute <b>F(b) − F(a)</b>. No rectangles needed!</li></ul>
+ <p><b>Common antiderivatives:</b> ∫x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1) + C, ∫e<sup>x</sup> dx = e<sup>x</sup> + C, ∫1/x dx = ln|x| + C, ∫cos x dx = sin x + C.</p>`,
+ tip:`Notice the orange curve is steepest exactly where cos x is largest, and flat where cos x = 0. That's A′ = f in action.`,
+ q:`∫₀³ x² dx = ?`,a:`F(x) = x³/3, so 27/3 − 0 = <b>9</b>.`});
+
+const TS=[
+ {n:'sin x',f:Math.sin,t:k=>k%2?[(((k-1)/2)%2?-1:1),k]:null},
+ {n:'cos x',f:Math.cos,t:k=>k%2?null:[((k/2)%2?-1:1),k]},
+ {n:'eˣ',f:Math.exp,t:k=>[1,k]},
+ {n:'ln(1 + x)',f:x=>x>-1?Math.log(1+x):NaN,t:k=>k===0?null:[(k%2?1:-1),k,'lin']},
+ {n:'1/(1 − x)',f:x=>1/(1-x),t:k=>[1,k,'geo']}];
+function tcoef(o,k){const r=o.t(k);if(!r)return 0;return r[0]*(r[2]==='lin'?1/k:r[2]==='geo'?1:1/fact(k))}
+function tterm(o,k){const r=o.t(k);if(!r)return null;const xs=k===0?'1':k===1?'x':`x<sup>${k}</sup>`;let s=r[2]==='lin'?(k===1?'x':F(xs,k)):r[2]==='geo'?xs:(k<2?xs:F(xs,k+'!'));return[r[0],s]}
+add({cat:'Calculus',title:'Taylor Series — Functions as Polynomials',
+ formula:`f(x) ≈ Σ<sub>k=0</sub><sup>n</sup> ${F('f<sup>(k)</sup>(0)','k!')} x<sup>k</sup>`,
+ params:[['fi','choice',TS.map(o=>o.n),0,'Function'],['N',0,25,1,3,'Degree n']],
+ view:{x:[-8,8],y:[-4,4]},
+ live:p=>{const o=TS[p.fi];let s='',c=0;for(let k=0;k<=p.N&&c<6;k++){const t=tterm(o,k);if(!t)continue;s+=(c===0?(t[0]<0?'−':''):(t[0]<0?' − ':' + '))+t[1];c++}let more=false;for(let k=0;k<=p.N;k++){if(o.t(k))more=c<countT(o,p.N)}
+  return `${o.n} ≈ ${s||'0'}${more?' + …':''}<br>Degree ${p.N} polynomial${p.fi>=3?'<br>Only converges for |x| &lt; 1':''}`},
+ draw:(P,p)=>{const o=TS[p.fi];P.fn(o.f,C.blue,3.5);P.fn(x=>{let s=0;for(let k=0;k<=p.N;k++){const c=tcoef(o,k);if(c)s+=c*x**k}return s},C.orange,2.4);if(p.fi>=3){P.vline(-1,'rgba(255,92,122,.4)');P.vline(1,'rgba(255,92,122,.4)')}P.txt('— true function',-7.8,3.6,C.blue);P.txt('— Taylor polynomial',-7.8,3.2,C.orange)},
+ text:`<p>A <b>Taylor series</b> rebuilds a function as an infinite polynomial, using only its derivatives at one point. Each extra term hugs the curve over a wider range.</p>
+ <ul><li>sin x = x − x<sup>3</sup>/3! + x<sup>5</sup>/5! − …</li>
+ <li>cos x = 1 − x<sup>2</sup>/2! + x<sup>4</sup>/4! − …</li>
+ <li>e<sup>x</sup> = 1 + x + x<sup>2</sup>/2! + x<sup>3</sup>/3! + …</li></ul>
+ <p>This is how <b>calculators compute sin, e<sup>x</sup> and ln</b>: with polynomials, using only adding and multiplying.</p>
+ <p>Some series only work within a <b>radius of convergence</b>. For ln(1 + x) and 1/(1 − x), the orange curve flies off for |x| &gt; 1 no matter how many terms you add.</p>`,
+ tip:`Choose sin x and raise n one step at a time. Each new term "grabs" another hump of the wave.`,
+ q:`Use 3 terms of eˣ to estimate e¹.`,a:`1 + 1 + 1/2 = <b>2.5</b> (true e ≈ 2.718; more terms get closer).`});
+function countT(o,N){let c=0;for(let k=0;k<=N;k++)if(o.t(k))c++;return c}
+
+function newton(p){const f=x=>x**3-2*x-2,d=x=>3*x*x-2;let x=p.x0;const xs=[x];for(let i=0;i<p.S;i++){const s=d(x);if(Math.abs(s)<1e-9)break;x=x-f(x)/s;if(!isFinite(x)||Math.abs(x)>1e6)break;xs.push(x)}return xs}
+add({cat:'Calculus',title:"Newton's Method — Finding Roots",
+ formula:`x<sub>n+1</sub> = x<sub>n</sub> − ${F('f(x<sub>n</sub>)','f′(x<sub>n</sub>)')}`,
+ params:[['x0',-3,3,0.01,2.6,'Starting guess x₀'],['S',0,8,1,3,'Iterations']],
+ view:{x:[-3,3.5],y:[-8,14]},
+ live:p=>{const xs=newton(p);return `f(x) = x<sup>3</sup> − 2x − 2<br>`+xs.slice(0,7).map((v,i)=>`x${sub(i)} = ${n(v,8)}`).join('<br>')+`<br>True root ≈ 1.76929235`},
+ draw:(P,p)=>{const f=x=>x**3-2*x-2,xs=newton(p);P.fn(f,C.blue,3);for(let i=0;i<xs.length-1;i++){const x=xs[i],y=f(x);P.seg(x,0,x,y,'rgba(255,255,255,.4)',1,[3,3]);P.seg(x,y,xs[i+1],0,C.orange,2);P.pt(x,y,C.orange,null,3.5)}xs.forEach((v,i)=>P.pt(v,0,i===xs.length-1?C.green:C.yellow,i<3?'x'+sub(i):null,4.5))},
+ text:`<p>Many equations can't be solved with algebra. <b>Newton's method</b> finds roots numerically:</p>
+ <ol><li>Start with a guess x₀.</li><li>Draw the tangent line there.</li><li>Find where the tangent hits the x-axis. That's your new, better guess.</li><li>Repeat.</li></ol>
+ <p>Near a root it converges extremely fast: the number of correct digits roughly <b>doubles every step</b>.</p>
+ <p>It can fail if the tangent is flat (f′ = 0), and it may jump to a different root if you start in a bad spot. Computers use it everywhere, including inside square-root and division circuits.</p>`,
+ tip:`Start at x₀ = 2.6 and watch the digits lock in within 3 or 4 steps. Then try starting near −0.8, where the tangent is almost flat.`,
+ q:`One Newton step for f(x) = x² − 2 from x₀ = 1?`,a:`x₁ = 1 − (1 − 2)/(2·1) = <b>1.5</b> (√2 ≈ 1.414).`});
+
+add({cat:'Calculus',title:'Differential Equations & Slope Fields',
+ formula:`${F('dy','dx')} = k·y &nbsp;&nbsp;⟹&nbsp;&nbsp; y = y<sub>0</sub> e<sup>kx</sup>`,
+ params:[['k',-1,1,0.01,0.5,'Rate k'],['y0',-3,3,0.05,1,'Initial value y₀']],
+ view:{x:[-5,5],y:[-5,5]},
+ live:p=>`Solution: y = ${n(p.y0)} e<sup>${n(p.k)}x</sup><br>${p.k>0?`Doubling time = ln 2 / k = ${n(Math.log(2)/p.k,3)}`:p.k<0?`Half-life = ln 2 / |k| = ${n(Math.log(2)/-p.k,3)}`:'k = 0 → constant'}`,
+ draw:(P,p)=>{P.field((x,y)=>p.k*y);for(const c of[-4,-2,2,4])P.fn(x=>c*Math.exp(p.k*x),'rgba(91,157,255,.3)',1.5);P.fn(x=>p.y0*Math.exp(p.k*x),C.blue,3.2);P.pt(0,p.y0,C.orange,'(0, y₀)')},
+ text:`<p>A <b>differential equation</b> describes how something <b>changes</b> instead of what it equals. dy/dx = ky says the growth rate is proportional to the current amount.</p>
+ <ul><li>The little grey dashes form a <b>slope field</b>: at each point they show the slope the equation demands.</li>
+ <li>A <b>solution</b> is a curve that follows the dashes everywhere. Pick a starting value y₀ and the curve is fixed.</li>
+ <li>This equation models population growth, compound interest, radioactive decay (k &lt; 0), and cooling.</li></ul>
+ <p>Differential equations run physics (F = ma), engineering, epidemiology, economics and much more.</p>`,
+ tip:`Move y₀ around. Each starting value gives a different solution curve, but they all follow the same field.`,
+ q:`Carbon-14 has half-life ≈ 5730 years. What is k?`,a:`k = −ln 2 / 5730 ≈ <b>−0.000121</b> per year.`});
+
+add({cat:'Calculus',title:'Logistic Growth',
+ formula:`${F('dP','dt')} = rP(1 − ${F('P','K')}) &nbsp;⟹&nbsp; P(t) = ${F('K','1 + Ae<sup>−rt</sup>')}`,
+ params:[['r',0.1,2,0.01,0.8,'Growth rate r'],['K',1,10,0.1,8,'Carrying capacity K'],['P0',0.1,10,0.05,0.5,'Starting population P₀']],
+ view:{x:[-0.5,15],y:[-0.8,11]},
+ live:p=>{const A=(p.K-p.P0)/p.P0;return `A = ${F('K − P₀','P₀')} = ${n(A,3)}<br>P(t) = ${F(n(p.K),'1 + '+n(A,2)+'e<sup>−'+n(p.r)+'t</sup>')}<br>Fastest growth at P = K/2 = ${n(p.K/2)}${p.P0<p.K/2?`, t = ${n(Math.log(A)/p.r)}`:''}`},
+ draw:(P,p)=>{P.field((t,y)=>p.r*y*(1-y/p.K),'rgba(154,161,189,.45)',28);P.hline(p.K,C.red);P.hline(p.K/2,'rgba(255,212,59,.35)',[3,5]);const A=(p.K-p.P0)/p.P0;P.fn(t=>t<0?NaN:p.K/(1+A*Math.exp(-p.r*t)),C.green,3.2);P.fn(t=>t<0?NaN:p.P0*Math.exp(p.r*t),'rgba(255,169,77,.6)',2,[6,5]);P.pt(0,p.P0,C.orange,'P₀');P.txt('carrying capacity K',0.3,p.K,C.red,0,-11);if(p.P0<p.K/2){const ti=Math.log(A)/p.r;P.pt(ti,p.K/2,C.yellow,'inflection')}},
+ text:`<p>Real populations can't grow exponentially forever, because food and space run out. The <b>logistic model</b> adds a brake: (1 − P/K).</p>
+ <ul><li>When P is small, growth looks exponential (dashed orange).</li>
+ <li>As P approaches the <b>carrying capacity K</b>, growth slows to zero.</li>
+ <li>The result is an S-shaped <b>sigmoid</b> curve. It's steepest at P = K/2 (the <b>inflection point</b>).</li></ul>
+ <p>The same curve describes the spread of epidemics and rumours, technology adoption, and the "sigmoid" activation in neural networks.</p>`,
+ tip:`Set P₀ above K. The population shrinks down to K instead.`,
+ q:`If K = 1000, at what population is growth fastest?`,a:`At P = K/2 = <b>500</b>.`});
+
+const FW=['Square','Sawtooth','Triangle'];
+function four(w,N,x){let s=0;if(w===0)for(let k=1;k<=N;k++)s+=Math.sin((2*k-1)*x)/(2*k-1)*4/PI;else if(w===1)for(let k=1;k<=N;k++)s+=2*(k%2?1:-1)*Math.sin(k*x)/k;else for(let k=1;k<=N;k++)s+=8/(PI*PI)*(k%2?1:-1)*Math.sin((2*k-1)*x)/(2*k-1)**2;return s}
+function fharm(w,k,x){if(w===0)return 4/PI*Math.sin((2*k-1)*x)/(2*k-1);if(w===1)return 2*(k%2?1:-1)*Math.sin(k*x)/k;return 8/(PI*PI)*(k%2?1:-1)*Math.sin((2*k-1)*x)/(2*k-1)**2}
+add({cat:'Calculus',title:'Fourier Series — Building Waves from Sines',
+ formula:`f(x) = Σ<sub>k</sub> b<sub>k</sub> sin(kx)<br><span style="font-size:.72em">square = ${F('4','π')}(sin x + ${F('sin 3x','3')} + ${F('sin 5x','5')} + …)</span>`,
+ params:[['w','choice',FW,0,'Target wave'],['N',1,60,1,3,'Number of sine terms']],
+ view:p=>({x:[-2*PI,2*PI],y:p.w===1?[-4.2,4.2]:[-2,2],piX:true}),
+ live:p=>`${FW[p.w]} wave using ${p.N} sine term${p.N>1?'s':''}<br>${p.w===0?'Odd harmonics, amplitudes 1/k':p.w===1?'All harmonics, amplitudes 1/k':'Odd harmonics, amplitudes 1/k² (converges fast!)'}`,
+ draw:(P,p)=>{const tgt=p.w===0?x=>Math.sign(Math.sin(x)):p.w===1?x=>{const y=x-TAU*Math.round(x/TAU);return Math.abs(Math.abs(y)-PI)<0.02?NaN:y}:x=>2/PI*Math.asin(Math.sin(x));P.fn(tgt,'rgba(255,255,255,.3)',2,[5,4]);for(let k=1;k<=Math.min(p.N,4);k++)P.fn(x=>fharm(p.w,k,x),[C.cyan,C.purple,C.pink,C.yellow][k-1]+'77',1.4);P.fn(x=>four(p.w,p.N,x),C.orange,3)},
+ text:`<p><b>Fourier's big idea:</b> any repeating signal, however jagged, can be built by adding simple sine waves of different frequencies and sizes.</p>
+ <ul><li>The faint coloured curves are the first few <b>harmonics</b>. Their sum is the orange curve.</li>
+ <li>More terms give a closer match to the target (grey).</li>
+ <li>Near sudden jumps there's always a ~9% overshoot that never goes away. That's the <b>Gibbs phenomenon</b>.</li></ul>
+ <p>This is the maths behind <b>MP3 and JPEG compression, music synthesizers, noise cancelling, MRI scanners</b> and how your phone separates radio signals.</p>`,
+ tip:`Pick Square and add terms one at a time from 1 to 10. Watch the corners sharpen.`,
+ q:`Which frequencies appear in the square wave's series?`,a:`Only the <b>odd</b> harmonics: sin x, sin 3x, sin 5x, …`});
+
+/* ===== STATISTICS & PROBABILITY ===== */
+add({cat:'Statistics & Probability',title:'The Normal Distribution (Bell Curve)',
+ formula:`f(x) = ${F('1','σ√(2π)')} e<sup>−${F('(x − μ)<sup>2</sup>','2σ<sup>2</sup>')}</sup>`,
+ params:[['mu',-3,3,0.05,0,'Mean μ'],['s',0.3,3,0.05,1,'Standard deviation σ']],
+ view:p=>({x:[-9,9],y:[-0.06/p.s,1.3/(p.s*Math.sqrt(TAU))]}),
+ live:p=>`Peak height = ${F('1','σ√(2π)')} = ${n(1/(p.s*Math.sqrt(TAU)),4)}<br>68%: between ${n(p.mu-p.s)} and ${n(p.mu+p.s)}<br>95%: between ${n(p.mu-2*p.s)} and ${n(p.mu+2*p.s)}<br>99.7%: between ${n(p.mu-3*p.s)} and ${n(p.mu+3*p.s)}`,
+ draw:(P,p)=>{const f=x=>Math.exp(-((x-p.mu)**2)/(2*p.s*p.s))/(p.s*Math.sqrt(TAU));P.fillBetween(f,p.mu-3*p.s,p.mu+3*p.s,'rgba(91,157,255,.12)');P.fillBetween(f,p.mu-2*p.s,p.mu+2*p.s,'rgba(91,157,255,.18)');P.fillBetween(f,p.mu-p.s,p.mu+p.s,'rgba(91,157,255,.28)');P.fn(f,C.blue,3);P.vline(p.mu,C.orange);
+  const h=f(p.mu);P.txt('68%',p.mu,h*0.35,C.white,0,0,'center');P.txt('95%',p.mu+1.5*p.s,h*0.08,C.white,0,-6,'center',11);P.txt('μ',p.mu,h,C.orange,8,-6);for(const k of[-3,-2,-1,1,2,3])P.txt((k>0?'+':'−')+Math.abs(k)+'σ',p.mu+k*p.s,0,C.gray,0,12,'center',10)},
+ text:`<p>The <b>normal distribution</b> is the famous bell curve. Heights, test scores, measurement errors and countless other things roughly follow it.</p>
+ <ul><li><b>μ (mean)</b>: the center. <b>σ (standard deviation)</b>: the spread. A bigger σ gives a wider, flatter bell.</li>
+ <li>The total area under the curve is always 1 (100% probability).</li>
+ <li><b>68–95–99.7 rule:</b> about 68% of values fall within 1σ of the mean, 95% within 2σ, and 99.7% within 3σ.</li>
+ <li><b>z-score</b> z = (x − μ)/σ counts how many standard deviations x is from the mean.</li></ul>
+ <p>Why is it everywhere? The <b>Central Limit Theorem</b>: averages of many random effects tend toward a normal distribution, whatever the original distribution was.</p>`,
+ tip:`Change σ and notice the area stays 1: when the curve gets wider, it must get shorter.`,
+ q:`IQ has μ = 100, σ = 15. What % score above 130?`,a:`130 is +2σ. 95% lie within ±2σ, so 5% are outside, and half of that is above: <b>≈ 2.5%</b>.`});
+
+add({cat:'Statistics & Probability',title:'The Binomial Distribution',
+ formula:`P(X = k) = ${F('n!','k!(n − k)!')} p<sup>k</sup>(1 − p)<sup>n − k</sup>`,
+ params:[['N',1,60,1,10,'Trials n'],['p',0.01,0.99,0.01,0.5,'Success probability p']],
+ view:p=>{let mx=0;for(let k=0;k<=p.N;k++)mx=Math.max(mx,bin(p.N,k,p.p));return{x:[-1,p.N+1],y:[-mx*0.08,mx*1.25],xs:p.N>30?5:p.N>12?2:1}},
+ live:p=>{const m=p.N*p.p,sd=Math.sqrt(m*(1-p.p));let mk=0;for(let k=0;k<=p.N;k++)if(bin(p.N,k,p.p)>bin(p.N,mk,p.p))mk=k;return `Mean np = ${n(m)}<br>Std dev √(np(1−p)) = ${n(sd,3)}<br>Most likely: k = ${mk} (${n(bin(p.N,mk,p.p)*100,2)}%)<br>P(all ${p.N} succeed) = ${n(p.p**p.N*100,4)}%`},
+ draw:(P,p)=>{for(let k=0;k<=p.N;k++){const v=bin(p.N,k,p.p);P.box(k-0.4,0,k+0.4,v,'rgba(91,157,255,.55)',C.blue)}const m=p.N*p.p,sd=Math.sqrt(m*(1-p.p));if(sd>0.3)P.fn(x=>Math.exp(-((x-m)**2)/(2*sd*sd))/(sd*Math.sqrt(TAU)),C.orange,2,[6,4]);P.vline(m,C.green)},
+ text:`<p>Repeat an experiment <b>n</b> times, each with success probability <b>p</b> (like flipping a coin n times). The <b>binomial distribution</b> gives the chance of exactly k successes.</p>
+ <ul><li><b>n!/(k!(n − k)!)</b>, written C(n, k), counts <b>how many ways</b> to choose which k trials succeed.</li>
+ <li>p<sup>k</sup>(1 − p)<sup>n−k</sup> is the probability of any one such arrangement.</li>
+ <li>Mean = np (green line), variance = np(1 − p).</li></ul>
+ <p>For large n, the bars take on the bell shape (dashed orange normal curve), which is the Central Limit Theorem again.</p>`,
+ tip:`Set n = 60 and p = 0.5. The bars fit the bell curve almost perfectly.`,
+ q:`Flip 3 fair coins. P(exactly 2 heads)?`,a:`C(3,2)·0.5²·0.5 = 3 × 1/8 = <b>3/8 = 37.5%</b>.`});
+function bin(N,k,p){return Math.exp(lfact(N)-lfact(k)-lfact(N-k)+k*Math.log(p)+(N-k)*Math.log(1-p))}
+
+function regData(p){const r=rng(p.seed),xs=[],ys=[];for(let i=0;i<p.N;i++){const x=-8+16*r();xs.push(x);ys.push(p.m*x+1+p.noise*gauss(r))}const mx=xs.reduce((a,b)=>a+b)/p.N,my=ys.reduce((a,b)=>a+b)/p.N;let sxx=0,sxy=0,syy=0;for(let i=0;i<p.N;i++){sxx+=(xs[i]-mx)**2;sxy+=(xs[i]-mx)*(ys[i]-my);syy+=(ys[i]-my)**2}const b1=sxy/sxx,b0=my-b1*mx;return{xs,ys,b0,b1,r:sxy/Math.sqrt(sxx*syy),mx,my}}
+add({cat:'Statistics & Probability',title:'Linear Regression & Correlation',
+ formula:`ŷ = b<sub>0</sub> + b<sub>1</sub>x, &nbsp; b<sub>1</sub> = ${F('Σ(x − x̄)(y − ȳ)','Σ(x − x̄)<sup>2</sup>')}`,
+ params:[['m',-2,2,0.05,0.8,'True slope'],['noise',0,6,0.1,1.5,'Noise (scatter)'],['N',5,150,1,30,'Data points'],['seed',1,30,1,1,'Random sample #']],
+ view:{x:[-10,10],y:[-14,14]},
+ live:p=>{const d=regData(p);return `Best-fit line: ŷ = ${n(d.b0)}${sg(d.b1)}x<br>Correlation r = <b>${n(d.r,3)}</b><br>R<sup>2</sup> = ${n(d.r*d.r,3)} (${n(d.r*d.r*100,1)}% of variation explained)<br>Strength: ${Math.abs(d.r)>0.8?'strong':Math.abs(d.r)>0.5?'moderate':Math.abs(d.r)>0.2?'weak':'very weak / none'}`},
+ draw:(P,p)=>{const d=regData(p);for(let i=0;i<p.N;i++)P.seg(d.xs[i],d.ys[i],d.xs[i],d.b0+d.b1*d.xs[i],'rgba(255,92,122,.5)',1.2);P.fn(x=>d.b0+d.b1*x,C.orange,3);for(let i=0;i<p.N;i++)P.pt(d.xs[i],d.ys[i],C.blue,null,4);P.pt(d.mx,d.my,C.yellow,'(x̄, ȳ)',5)},
+ text:`<p><b>Linear regression</b> finds the straight line that best fits scattered data. "Best" means the <b>least squares</b> line: it makes the sum of the squared red <b>residuals</b> (vertical errors) as small as possible.</p>
+ <ul><li>The line always passes through the mean point (x̄, ȳ) (yellow).</li>
+ <li><b>Correlation r</b> runs from −1 to 1: ±1 is a perfect line, 0 means no linear relationship. The sign is the direction.</li>
+ <li><b>R<sup>2</sup></b> is the fraction of the variation in y that the line explains.</li></ul>
+ <p><b>Caution:</b> correlation ≠ causation. Ice cream sales and drownings correlate because both rise in summer.</p>`,
+ tip:`Turn the noise up and watch r drop toward 0. Change the sample # to see how much a fitted line can vary by chance.`,
+ q:`r = −0.95 means…?`,a:`A <b>strong negative</b> linear relationship: as x increases, y tends to decrease.`});
+
+add({cat:'Statistics & Probability',title:'Law of Large Numbers',
+ formula:`${F('heads','flips')} &nbsp;⟶&nbsp; p &nbsp;&nbsp; as flips → ∞`,
+ params:[['p',0.05,0.95,0.01,0.5,'True probability p'],['N',10,3000,10,300,'Number of flips'],['seed',1,30,1,1,'Random run #']],
+ view:p=>({x:[0,p.N],y:[-0.05,1.05]}),
+ live:p=>{const r=rng(p.seed*7+3);let h=0;for(let i=0;i<p.N;i++)if(r()<p.p)h++;return `Heads: ${h} of ${p.N}<br>Observed proportion: <b>${n(h/p.N,4)}</b><br>True p: ${n(p.p)}<br>Typical error ≈ ${F('1','√n')} scale: ±${n(2*Math.sqrt(p.p*(1-p.p)/p.N),4)}`},
+ draw:(P,p)=>{const r=rng(p.seed*7+3);let h=0;const pts=[];for(let i=1;i<=p.N;i++){if(r()<p.p)h++;pts.push([i,h/i])}P.fn(x=>x<1?NaN:p.p+2*Math.sqrt(p.p*(1-p.p)/x),'rgba(255,169,77,.5)',1.4,[4,4]);P.fn(x=>x<1?NaN:p.p-2*Math.sqrt(p.p*(1-p.p)/x),'rgba(255,169,77,.5)',1.4,[4,4]);P.hline(p.p,C.green,[7,5],1.8);P.poly(pts,C.blue,2,null,false);P.pt(p.N,h/p.N,C.blue)},
+ text:`<p>Flip a coin 10 times and you might get 70% heads. Flip it 10,000 times and you'll be very close to 50%. The <b>Law of Large Numbers</b> says the observed average converges to the true probability.</p>
+ <ul><li>The wild swings early on calm down as more data arrives.</li>
+ <li>The dashed orange funnel shows the typical range: it shrinks like <b>1/√n</b>. To be 10× more precise you need <b>100× more data</b>.</li>
+ <li>It does <i>not</i> mean the coin "makes up" for past streaks (that's the <b>gambler's fallacy</b>). Early deviations are simply diluted.</li></ul>
+ <p>This is why casinos always win in the long run and why polls need large samples.</p>`,
+ tip:`Change the run # several times. Every run is different early on, but they all settle near p.`,
+ q:`Roughly how many flips to halve the typical error from n = 100?`,a:`Error ∝ 1/√n, so you need 4× the flips: <b>400</b>.`});
+
+/* ===== LINEAR ALGEBRA & COMPLEX ===== */
+add({cat:'Linear Algebra & Complex Numbers',title:'Vectors — Addition, Length & Dot Product',
+ formula:`u + v = (u<sub>1</sub> + v<sub>1</sub>, u<sub>2</sub> + v<sub>2</sub>) &nbsp;&nbsp; u·v = u<sub>1</sub>v<sub>1</sub> + u<sub>2</sub>v<sub>2</sub> = |u||v|cos θ`,
+ params:[['u1',-6,6,0.1,4,'u₁'],['u2',-6,6,0.1,1,'u₂'],['v1',-6,6,0.1,1,'v₁'],['v2',-6,6,0.1,3,'v₂']],
+ view:{x:[-10,10],y:[-10,10],equal:true},
+ live:p=>{const lu=Math.hypot(p.u1,p.u2),lv=Math.hypot(p.v1,p.v2),dot=p.u1*p.v1+p.u2*p.v2,ang=Math.acos(clamp(dot/(lu*lv),-1,1))*180/PI;return `u + v = (${n(p.u1+p.v1)}, ${n(p.u2+p.v2)})<br>|u| = ${n(lu,3)}, |v| = ${n(lv,3)}<br>u · v = <b>${n(dot,3)}</b><br>Angle between = ${n(ang,1)}°${Math.abs(dot)<0.05?' (perpendicular!)':''}<br>Parallelogram area = |u₁v₂ − u₂v₁| = ${n(Math.abs(p.u1*p.v2-p.u2*p.v1),3)}`},
+ draw:(P,p)=>{const s=[p.u1+p.v1,p.u2+p.v2];P.poly([[0,0],[p.u1,p.u2],s,[p.v1,p.v2]],null,0,'rgba(61,220,151,.08)');P.seg(p.u1,p.u2,s[0],s[1],'rgba(255,169,77,.5)',1.5,[5,4]);P.seg(p.v1,p.v2,s[0],s[1],'rgba(91,157,255,.5)',1.5,[5,4]);
+  const lu2=p.u1*p.u1+p.u2*p.u2;if(lu2>1e-6){const k=(p.u1*p.v1+p.u2*p.v2)/lu2;P.seg(p.v1,p.v2,k*p.u1,k*p.u2,'rgba(179,136,255,.6)',1.2,[3,3]);P.arrow(0,0,k*p.u1,k*p.u2,C.purple,2)}
+  P.arrow(0,0,s[0],s[1],C.green,3,'u + v');P.arrow(0,0,p.u1,p.u2,C.blue,3,'u');P.arrow(0,0,p.v1,p.v2,C.orange,3,'v')},
+ text:`<p>A <b>vector</b> has a <b>length (magnitude)</b> and a <b>direction</b>. Forces, velocities and displacements are all vectors.</p>
+ <ul><li><b>Addition</b>: put them tip-to-tail. The sum is the diagonal of the parallelogram (green).</li>
+ <li><b>Length</b>: |u| = √(u₁<sup>2</sup> + u₂<sup>2</sup>), which is Pythagoras again.</li>
+ <li><b>Dot product</b> u·v measures how much they point the same way. Positive means an angle under 90°, zero means <b>perpendicular</b>, negative means an angle over 90°.</li>
+ <li>The purple arrow is the <b>projection</b> of v onto u: v's "shadow" along u.</li></ul>
+ <p>Vectors scale to any number of dimensions. Machine learning works with vectors of thousands of numbers.</p>`,
+ tip:`Make u = (4, 1) and adjust v until the dot product is 0. The angle will read 90°.`,
+ q:`Are (2, 3) and (3, −2) perpendicular?`,a:`Dot = 6 − 6 = 0, so <b>yes</b>.`});
+
+add({cat:'Linear Algebra & Complex Numbers',title:'Matrices as Transformations',
+ formula:`<span style="display:inline-flex;align-items:center;gap:6px">M = <span style="display:inline-grid;grid-template-columns:auto auto;gap:0 12px;border-left:2px solid;border-right:2px solid;padding:0 8px;line-height:1.3"><span>a</span><span>b</span><span>c</span><span>d</span></span> &nbsp; det M = ad − bc</span>`,
+ params:[['a',-3,3,0.05,1,'a'],['b',-3,3,0.05,1,'b'],['c',-3,3,0.05,0,'c'],['d',-3,3,0.05,1,'d']],
+ view:{x:[-6,6],y:[-6,6],equal:true},
+ live:p=>{const det=p.a*p.d-p.b*p.c,T=p.a+p.d,disc=T*T/4-det;let ev=disc>=0?`λ = ${n(T/2+Math.sqrt(disc),3)}, ${n(T/2-Math.sqrt(disc),3)}`:`complex (it rotates)`;return `î → (${n(p.a)}, ${n(p.c)}), ĵ → (${n(p.b)}, ${n(p.d)})<br>det = ${n(p.a)}·${n(p.d)} − ${n(p.b)}·${n(p.c)} = <b>${n(det,3)}</b><br>Areas scale by ×${n(Math.abs(det),3)}${det<0?', orientation <b>flipped</b>':''}${Math.abs(det)<1e-3?'<br>det = 0 → squashed flat, no inverse!':''}<br>Eigenvalues: ${ev}`},
+ draw:(P,p)=>{const M=(x,y)=>[p.a*x+p.b*y,p.c*x+p.d*y];for(let i=-8;i<=8;i++){P.param(t=>M(i,t)[0],t=>M(i,t)[1],-8,8,'rgba(91,157,255,.18)',1,2);P.param(t=>M(t,i)[0],t=>M(t,i)[1],-8,8,'rgba(91,157,255,.18)',1,2)}
+  P.poly([[0,0],[1,0],[1,1],[0,1]],'rgba(255,255,255,.3)',1,null,true,[4,4]);P.poly([[0,0],M(1,0),M(1,1),M(0,1)],C.yellow,2,'rgba(255,212,59,.22)');
+  const Fs=[[0,0],[0,2],[1.2,2],[1.2,1.7],[0.3,1.7],[0.3,1.15],[0.9,1.15],[0.9,0.85],[0.3,0.85],[0.3,0]].map(q=>[q[0]+1.6,q[1]+0.3]);P.poly(Fs,'rgba(255,255,255,.25)',1,null,true,[3,3]);P.poly(Fs.map(q=>M(q[0],q[1])),C.purple,1.5,'rgba(179,136,255,.35)');
+  const T=p.a+p.d,det=p.a*p.d-p.b*p.c,disc=T*T/4-det;if(disc>=0){for(const l of[T/2+Math.sqrt(disc),T/2-Math.sqrt(disc)]){let v=Math.abs(p.b)>1e-9?[p.b,l-p.a]:Math.abs(p.c)>1e-9?[l-p.d,p.c]:null;if(!v){v=Math.abs(l-p.a)<1e-9?[1,0]:[0,1]}P.line(0,0,v[0],v[1],'rgba(61,220,151,.5)',1.4,[8,6])}}
+  P.arrow(0,0,p.a,p.c,C.red,3,'î');P.arrow(0,0,p.b,p.d,C.cyan,3,'ĵ')},
+ text:`<p>A 2×2 <b>matrix</b> is a machine that transforms the whole plane: it stretches, rotates, shears or flips it, while keeping grid lines straight and evenly spaced. This is a <b>linear transformation</b>.</p>
+ <ul><li>The <b>columns</b> tell you where the basis vectors land: î = (1,0) → (a, c) and ĵ = (0,1) → (b, d).</li>
+ <li>The <b>determinant</b> ad − bc is how much areas scale: the yellow square's new area. A negative determinant means the plane is flipped (look at the purple "F"). Zero means it's squashed flat.</li>
+ <li><b>Eigenvectors</b> (green dashed lines) are directions that only get stretched, not turned. The <b>eigenvalue</b> is the stretch factor.</li></ul>
+ <p>Try: rotation by θ is [[cos θ, −sin θ], [sin θ, cos θ]]. Computer graphics, robotics and Google's original PageRank all run on matrices.</p>`,
+ tip:`Set a = 0, b = −1, c = 1, d = 0 for a 90° rotation. Then try a = −1 (others 0 except d = 1) to see a mirror flip.`,
+ q:`Determinant of [[3, 1], [2, 4]]?`,a:`3·4 − 1·2 = <b>10</b>, so areas grow 10×.`});
+
+add({cat:'Linear Algebra & Complex Numbers',title:"Complex Numbers & Euler's Formula",
+ formula:`z = a + bi = r e<sup>iθ</sup> &nbsp;&nbsp; e<sup>iθ</sup> = cos θ + i sin θ &nbsp;&nbsp; e<sup>iπ</sup> + 1 = 0`,
+ params:[['r1',0.2,3,0.05,2,'|z₁| = r₁'],['t1',0,6.28,0.01,0.6,'arg z₁ = θ₁'],['r2',0.2,3,0.05,1.5,'|z₂| = r₂'],['t2',0,6.28,0.01,1.2,'arg z₂ = θ₂']],
+ view:{x:[-7,7],y:[-7,7],equal:true},
+ live:p=>{const a=p.r1*Math.cos(p.t1),b=p.r1*Math.sin(p.t1),c=p.r2*Math.cos(p.t2),d=p.r2*Math.sin(p.t2);return `z₁ = ${n(a)}${sg(b)}i<br>z₂ = ${n(c)}${sg(d)}i<br>z₁z₂ = ${n(a*c-b*d)}${sg(a*d+b*c)}i<br>|z₁z₂| = ${n(p.r1)}·${n(p.r2)} = ${n(p.r1*p.r2)}<br>arg = θ₁ + θ₂ = ${n((p.t1+p.t2)*180/PI,1)}°<br>z₁ + z₂ = ${n(a+c)}${sg(b+d)}i`},
+ draw:(P,p)=>{P.circle(0,0,1,'rgba(255,255,255,.35)',1.2,null,[4,4]);const z1=[p.r1*Math.cos(p.t1),p.r1*Math.sin(p.t1)],z2=[p.r2*Math.cos(p.t2),p.r2*Math.sin(p.t2)],R=p.r1*p.r2,T=p.t1+p.t2,pr=[R*Math.cos(T),R*Math.sin(T)];
+  P.param(u=>0.5*Math.cos(u),u=>0.5*Math.sin(u),0,p.t1,C.blue,1.5);P.param(u=>0.7*Math.cos(u),u=>0.7*Math.sin(u),0,p.t2,C.orange,1.5);P.param(u=>0.9*Math.cos(u),u=>0.9*Math.sin(u),0,T,C.green,1.5);
+  P.arrow(0,0,pr[0],pr[1],C.green,3,'z₁·z₂');P.arrow(0,0,z1[0],z1[1],C.blue,3,'z₁');P.arrow(0,0,z2[0],z2[1],C.orange,3,'z₂');P.txt('Re',6.6,0,C.gray,0,-10,'right');P.txt('Im',0,6.7,C.gray,8,0)},
+ text:`<p>A <b>complex number</b> a + bi has a real part a and an imaginary part b, where <b>i<sup>2</sup> = −1</b>. Plot it as the point (a, b) in the complex plane.</p>
+ <ul><li>In <b>polar form</b> z = r e<sup>iθ</sup>: r is the length (modulus) and θ is the angle (argument).</li>
+ <li><b>Multiplying</b> complex numbers multiplies their lengths and <b>adds their angles</b>. So multiplying by i rotates by 90°.</li>
+ <li><b>Euler's formula</b> e<sup>iθ</sup> = cos θ + i sin θ ties exponentials to trigonometry. At θ = π it gives e<sup>iπ</sup> + 1 = 0, linking five fundamental constants.</li></ul>
+ <p>Complex numbers make every polynomial solvable (x<sup>2</sup> + 1 = 0 has roots ±i), and they're essential in electrical engineering, signal processing and quantum mechanics.</p>`,
+ tip:`Set both lengths to 1. Then multiplication is pure rotation: the green angle is exactly θ₁ + θ₂.`,
+ q:`(1 + i)² = ?`,a:`1 + 2i + i² = 1 + 2i − 1 = <b>2i</b>.`});
+
+/* ===== APPLIED & BEAUTIFUL ===== */
+const CN=[1,4,12,365];
+add({cat:'Applied Math',title:'Compound Interest',
+ formula:`A = P(1 + ${F('r','n')})<sup>nt</sup> &nbsp;&nbsp;|&nbsp;&nbsp; continuous: A = Pe<sup>rt</sup>`,
+ params:[['P',100,10000,100,1000,'Principal P'],['r',0.5,20,0.1,8,'Annual rate r (%)'],['ni','choice',['Yearly','Quarterly','Monthly','Daily'],2,'Compounding'],['t',1,50,1,30,'Years t']],
+ view:p=>{const top=p.P*Math.exp(p.r/100*p.t);return{x:[-p.t*0.03,p.t*1.02],y:[-top*0.04,top*1.12]}},
+ live:p=>{const r=p.r/100,nn=CN[p.ni],A=p.P*(1+r/nn)**(nn*p.t),Ac=p.P*Math.exp(r*p.t),S=p.P*(1+r*p.t);return `Compound: <b>${n(A,2)}</b><br>Continuous: ${n(Ac,2)}<br>Simple interest: ${n(S,2)}<br>Rule of 72: doubles every ≈ ${n(72/p.r,1)} years`},
+ draw:(P,p)=>{const r=p.r/100,nn=CN[p.ni];P.fn(t=>t<0?NaN:p.P*(1+r*t),C.gray,2,[6,5]);P.fn(t=>t<0?NaN:p.P*Math.exp(r*t),C.orange,2,[3,4]);P.fn(t=>t<0?NaN:p.P*(1+r/nn)**(Math.floor(nn*t+1e-9)),C.blue,2.8);const A=p.P*(1+r/nn)**(nn*p.t);P.pt(p.t,A,C.blue,n(A,0));for(let k=1;p.P*2**k<A*1.05;k++){const td=Math.log(2)/Math.log(1+r/nn)/nn*k;P.pt(td,p.P*2**k,C.yellow,'×'+2**k,3.5)}P.txt('— compound',p.t*0.02,p.P*Math.exp(r*p.t)*1.05,C.blue);P.txt('- - simple',p.t*0.02,p.P*Math.exp(r*p.t)*0.97,C.gray)},
+ text:`<p>With <b>compound interest</b> you earn interest on your interest, so money grows <b>exponentially</b>. Simple interest (grey) only grows linearly.</p>
+ <ul><li>P is the starting amount, r the annual rate, n the compounding periods per year, t the years.</li>
+ <li>Compounding more often helps, but only up to a limit: <b>continuous</b> compounding, Pe<sup>rt</sup>. That limit is where the number <b>e</b> comes from!</li>
+ <li><b>Rule of 72:</b> years to double ≈ 72 ÷ (rate in %). The yellow dots mark each doubling.</li></ul>
+ <p>The same maths works against you on debt. 20% credit-card interest doubles a balance in under 4 years.</p>`,
+ tip:`Compare 30 years at 4% vs 8%. Doubling the rate gives far more than double the money.`,
+ q:`R1000 at 10% compounded yearly for 2 years?`,a:`1000 × 1.1² = <b>R1210</b>.`});
+
+add({cat:'Applied Math',title:'Fibonacci & the Golden Ratio',
+ formula:`F<sub>n+1</sub> = F<sub>n</sub> + F<sub>n−1</sub> &nbsp;&nbsp; ${F('F<sub>n+1</sub>','F<sub>n</sub>')} → φ = ${F('1 + √5','2')} ≈ 1.618`,
+ params:[['a',0,10,1,1,'First number'],['b',0,10,1,1,'Second number'],['N',3,25,1,12,'Terms']],
+ view:p=>({x:[0,p.N],y:[0,3.2],xs:1}),
+ live:p=>{const s=[p.a,p.b];for(let i=2;i<p.N;i++)s.push(s[i-1]+s[i-2]);const last=s[s.length-2]?s[s.length-1]/s[s.length-2]:NaN;return `Sequence: ${s.slice(0,10).join(', ')}${p.N>10?', …':''}<br>Last ratio = ${n(last,8)}<br>φ = ${n((1+Math.sqrt(5))/2,8)}<br>φ<sup>2</sup> = φ + 1 = ${n(((1+Math.sqrt(5))/2)**2,6)}`},
+ draw:(P,p)=>{const phi=(1+Math.sqrt(5))/2,s=[p.a,p.b];for(let i=2;i<=p.N;i++)s.push(s[i-1]+s[i-2]);P.hline(phi,C.yellow,[7,5],1.8);P.txt('φ ≈ 1.618',0.2,phi,C.yellow,0,-12);const pts=[];for(let i=1;i<p.N;i++)if(s[i-1]!==0)pts.push([i,s[i]/s[i-1]]);P.poly(pts,'rgba(91,157,255,.5)',1.5,null,false);pts.forEach(q=>P.pt(q[0],clamp(q[1],0,3.15),C.blue,null,5))},
+ text:`<p>The <b>Fibonacci sequence</b> 1, 1, 2, 3, 5, 8, 13, 21, … adds the two previous terms to get the next.</p>
+ <ul><li>The ratio of neighbours (blue dots) zig-zags and converges to the <b>golden ratio φ ≈ 1.6180339…</b></li>
+ <li>Amazingly, <b>any</b> two starting numbers (not both 0) converge to φ. Try changing them!</li>
+ <li>φ is the positive solution of x<sup>2</sup> = x + 1, so φ<sup>2</sup> = φ + 1 and 1/φ = φ − 1.</li></ul>
+ <p>Fibonacci numbers appear in sunflower seed spirals, pinecones and pineapples. The closed formula (Binet's) is F<sub>n</sub> = (φ<sup>n</sup> − (−1/φ)<sup>n</sup>)/√5.</p>`,
+ tip:`Set the starting numbers to 2 and 7, or 10 and 0. The ratio still lands on φ.`,
+ q:`Next Fibonacci number after 21, 34?`,a:`21 + 34 = <b>55</b>.`});
+
+const mandel={key:null,cv:null};
+add({cat:'Applied Math',title:'The Mandelbrot Set — Complex Dynamics',
+ formula:`z<sub>n+1</sub> = z<sub>n</sub><sup>2</sup> + c, &nbsp; z<sub>0</sub> = 0`,
+ params:[['it',10,300,5,60,'Max iterations'],['cx',-2,0.6,0.005,-0.75,'c real part'],['cy',-1.2,1.2,0.005,0.12,'c imaginary part']],
+ view:{x:[-2.5,1],y:[-1.25,1.25],equal:true},anim:'cx',
+ live:p=>{let zr=0,zi=0,k=0;while(k<p.it&&zr*zr+zi*zi<=4){const t=zr*zr-zi*zi+p.cx;zi=2*zr*zi+p.cy;zr=t;k++}return `c = ${n(p.cx,3)}${sg(p.cy,3)}i<br>${k>=p.it?`Orbit stays bounded → c is <b>in</b> the set (black)`:`Escapes after <b>${k}</b> steps → <b>not</b> in the set`}`},
+ under:(P,p)=>{const key=[P.W,P.H,p.it,P.x0,P.x1,P.y0,P.y1].join();if(mandel.key!==key){const w=Math.ceil(P.W/2),h=Math.ceil(P.H/2);const off=mandel.cv||(mandel.cv=document.createElement('canvas'));off.width=w;off.height=h;const ctx=off.getContext('2d'),img=ctx.createImageData(w,h);
+  for(let j=0;j<h;j++){const ci=P.iy(j*2+1);for(let i=0;i<w;i++){const cr=P.ix(i*2+1);let zr=0,zi=0,k=0;while(k<p.it&&zr*zr+zi*zi<=4){const t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;k++}const o=(j*w+i)*4;if(k>=p.it){img.data[o]=6;img.data[o+1]=8;img.data[o+2]=18}else{const s=Math.sqrt(k/p.it),c=hsl(230+200*s,0.85,0.12+0.55*s);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2]}img.data[o+3]=255}}
+  ctx.putImageData(img,0,0);mandel.key=key}P.c.drawImage(mandel.cv,0,0,P.W,P.H)},
+ draw:(P,p)=>{let zr=0,zi=0;const pts=[[0,0]];for(let k=0;k<60;k++){const t=zr*zr-zi*zi+p.cx;zi=2*zr*zi+p.cy;zr=t;pts.push([zr,zi]);if(zr*zr+zi*zi>9)break}P.poly(pts,'rgba(255,212,59,.85)',1.4,null,false);pts.forEach(q=>P.pt(q[0],q[1],C.yellow,null,2.5));P.pt(p.cx,p.cy,C.red,'c',6)},
+ text:`<p>Take a complex number c. Start at z = 0 and repeat <b>z → z<sup>2</sup> + c</b> over and over. Either the values stay small forever, or they escape to infinity.</p>
+ <ul><li>The <b>Mandelbrot set</b> (black) is every c whose orbit stays bounded. Colours show how quickly the other points escape.</li>
+ <li>The yellow dots are the orbit of your chosen c. Inside the set it spirals or settles; outside it shoots off.</li>
+ <li>The boundary is a <b>fractal</b>: infinitely detailed, with miniature copies of the whole set at every scale.</li></ul>
+ <p>This one-line rule shows how simple iteration can create endless complexity, which is the heart of <b>chaos theory</b>.</p>`,
+ tip:`Put c at (−0.75, 0.1) near the "neck", and also try c = (−1, 0), where the orbit cycles between two points. Raise the iterations to sharpen the edge.`,
+ q:`Is c = 1 in the Mandelbrot set?`,a:`0 → 1 → 2 → 5 → 26 → … it escapes, so <b>no</b>.`});
+
+/* ---------- app ---------- */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let idx=0,lastP=null,animOn=false,animDir=1;
+L.forEach(l=>{l.p={};l.params.forEach(s=>l.p[s[0]]=s[1]==='choice'?s[3]:s[4])});
+let seen={};try{seen=JSON.parse(localStorage.getItem('mx-seen')||'{}')}catch(e){}
+
+function buildList(){const q=$('search').value.toLowerCase();let html='',cat='';L.forEach((l,i)=>{if(q&&!(l.title+' '+l.cat).toLowerCase().includes(q))return;if(l.cat!==cat){cat=l.cat;html+=`<div class="grp">${cat}</div>`}html+=`<div class="item${i===idx?' on':''}${seen[i]?' seen':''}" data-i="${i}"><span class="num">${i+1}</span><span class="dot"></span><span>${l.title}</span></div>`});$('list').innerHTML=html||'<div class="grp">No matches</div>'}
+$('list').addEventListener('click',e=>{const it=e.target.closest('.item');if(it){go(+it.dataset.i);$('side').classList.remove('open')}});
+$('search').addEventListener('input',buildList);
+
+function buildControls(){const l=L[idx];$('controls').innerHTML=l.params.map(s=>{const[k,a,b,st,def,lab]=s;if(a==='choice')return `<div class="ctrl"><div class="row"><span>${def}</span></div><select data-k="${k}">${b.map((o,i)=>`<option value="${i}"${l.p[k]===i?' selected':''}>${o}</option>`).join('')}</select></div>`;
+  return `<div class="ctrl"><div class="row"><span>${lab}</span><b id="v-${k}">${fmtV(l.p[k],st)}</b></div><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${l.p[k]}"></div>`}).join('')}
+const fmtV=(v,st)=>{const d=st>=1?0:Math.min(3,Math.ceil(-Math.log10(st)));return v.toFixed(d).replace('-','−')};
+$('controls').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const l=L[idx];l.p[k]=+e.target.value;const s=l.params.find(q=>q[0]===k);if(s[1]!=='choice')$('v-'+k).textContent=fmtV(l.p[k],s[3]);redraw()});
+
+function go(i){idx=(i+L.length)%L.length;stopAnim();const l=L[idx];seen[idx]=1;try{localStorage.setItem('mx-seen',JSON.stringify(seen))}catch(e){}
+ $('cat').textContent=l.cat;$('count').textContent=`Lesson ${idx+1} of ${L.length}`;$('prog').style.width=((idx+1)/L.length*100)+'%';$('title').textContent=l.title;$('formula').innerHTML=l.formula;$('text').innerHTML=l.text;$('tip').innerHTML=l.tip||'';$('q').innerHTML=l.q||'';$('a').innerHTML=l.a||'';$('quiz').classList.remove('open');$('showans').textContent='Show answer';$('quiz').style.display=l.q?'':'none';
+ $('prev').textContent='← '+(idx>0?L[idx-1].title.split(' —')[0]:'Previous');$('next').textContent=(idx<L.length-1?L[idx+1].title.split(' —')[0]:'Back to start')+' →';
+ buildControls();buildList();const el=document.querySelector('.item.on');if(el)el.scrollIntoView({block:'nearest'});try{history.replaceState(null,'','#'+(idx+1))}catch(e){}redraw();window.scrollTo({top:0,behavior:'smooth'})}
+
+function redraw(){const l=L[idx],dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0a0d1a';ctx.fillRect(0,0,W,H);const v=typeof l.view==='function'?l.view(l.p):l.view;const P=new Plot(ctx,W,H,v);lastP=P;
+ try{if(l.under)l.under(P,l.p);P.grid();l.draw(P,l.p);$('live').innerHTML=l.live?l.live(l.p):''}catch(err){console.error(err);$('live').textContent='Error: '+err.message}}
+
+function stopAnim(){animOn=false;$('anim').textContent='▶ Animate'}
+function animKey(l){return l.anim||(l.params.find(s=>s[1]!=='choice')||[])[0]}
+$('anim').onclick=()=>{if(animOn){stopAnim();return}animOn=true;$('anim').textContent='⏸ Pause';const l=L[idx];const k=animKey(l);if(!k){stopAnim();return}const s=l.params.find(q=>q[0]===k);const range=s[2]-s[1];let last=performance.now();
+ const step=now=>{if(!animOn||L[idx]!==l)return;const dt=Math.min(50,now-last);last=now;let v=l.p[k]+animDir*range*dt/6000;if(v>s[2]){v=s[2];animDir=-1}if(v<s[1]){v=s[1];animDir=1}if(s[3]>=1)v=Math.round(v*1000)/1000;l.p[k]=v;const inp=document.querySelector(`input[data-k="${k}"]`);if(inp)inp.value=s[3]>=1?Math.round(v):v;$('v-'+k).textContent=fmtV(s[3]>=1?Math.round(v):v,s[3]);
+  if(s[3]>=1){const rv=Math.round(v);if(rv!==l._lastInt){l._lastInt=rv;const save=l.p[k];l.p[k]=rv;redraw();l.p[k]=save}}else redraw();requestAnimationFrame(step)};requestAnimationFrame(step)};
+$('reset').onclick=()=>{stopAnim();const l=L[idx];l.params.forEach(s=>l.p[s[0]]=s[1]==='choice'?s[3]:s[4]);buildControls();redraw()};
+$('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
+$('menu').onclick=()=>$('side').classList.toggle('open');
+$('showans').onclick=()=>{const q=$('quiz');q.classList.toggle('open');$('showans').textContent=q.classList.contains('open')?'Hide answer':'Show answer'};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range'||e.target.tagName==='SELECT')return;if(e.target.type==='range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+cv.addEventListener('mousemove',e=>{if(!lastP)return;const r=cv.getBoundingClientRect(),x=lastP.ix(e.clientX-r.left),y=lastP.iy(e.clientY-r.top);$('coords').textContent=`x = ${n(x)}, y = ${n(y)}`});
+cv.addEventListener('mouseleave',()=>$('coords').textContent='hover the graph');
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redraw,60)});
+const h=parseInt(location.hash.slice(1));go(h>=1&&h<=L.length?h-1:0);
+</script>
+</body>
+</html>
